@@ -1,0 +1,135 @@
+import 'package:flutter/material.dart';
+import 'dart:math' as math;
+import 'package:rive/rive.dart';
+import 'package:gabys_wonderful_app/widgets/dice.dart' as dice;
+
+
+class BigD20Roll extends StatelessWidget {
+  // A widget that displays a big d20 with the current roll in the center.
+  // Uses the Rive package to display the d20 image.
+
+  final double maxSize;
+
+  const BigD20Roll({
+    super.key,
+    this.maxSize = 175,
+    required this.currentD20roll,
+    required this.currentD20die,
+    this.isChosen = false, // default to false
+    this.glowColor,
+  });
+  final bool isChosen; // if this die was the chosen one in an advantage/disadvantage roll
+  final Color? glowColor; // optional glow color
+  final int currentD20roll;
+  final dice.D20Die currentD20die;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);       
+
+    Color shadowColor = Colors.black; // default shadow color
+    // Compose the shadows list
+    if (isChosen && glowColor != null) {
+      //print('isChosen is true');
+      shadowColor = glowColor!;
+    } 
+    final shadows = <Shadow>[
+        Shadow(
+          offset: Offset(0, 0),
+          blurRadius: 4,
+          color: shadowColor,
+        ),
+        Shadow(
+          offset: Offset(1, 1),
+          blurRadius: 2,
+          color: shadowColor,
+        ),
+        Shadow(
+          offset: Offset(-1, -1),
+          blurRadius: 2,
+          color: shadowColor,
+        ),
+        Shadow(
+          offset: Offset(1, -1),
+          blurRadius: 2,
+          color: shadowColor,
+        ),
+        Shadow(
+          offset: Offset(-1, 1),
+          blurRadius: 2,
+          color: shadowColor,
+        ),
+      ];
+
+    // Add colored glow if needed
+    if (isChosen && glowColor != null) {
+      shadows.add(
+        Shadow(
+          offset: Offset(0, 0),
+          blurRadius: 60,
+          color: glowColor!.withValues(alpha: 1.0),
+        ),
+      );
+      shadows.add(
+        Shadow(
+          offset: Offset(0, 0),
+          blurRadius: 30,
+          color: glowColor!.withValues(alpha: 0.7),
+        ),
+      );
+    }
+
+    final style = theme.textTheme.displayMedium!.copyWith(
+      color: Colors.white,
+      shadows: shadows,
+    );
+
+    return LayoutBuilder(builder: (context, constraints) {
+      // Choose the smaller dimension to fit both width and height.
+      final maxAvailable = math.min(constraints.maxWidth, constraints.maxHeight);
+      // Use most of the available space but cap to maxSize
+      final size = math.min(maxAvailable * 0.9, maxSize);
+
+      // Scale text size relative to die size
+      final fontSize = size * 0.32;
+      final scaledStyle = style.copyWith(fontSize: fontSize);
+
+      return Center(
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: ClipRect(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // Background Rive animation constrained by box
+                Positioned.fill(
+                  child: SizedBox(
+                    width: size,
+                    height: size,
+                    child: RiveAnimation.asset(
+                      currentD20die.rivAsset,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+                // Overlay the roll number, centered and scaled
+                Center(
+                  child: Text(
+                    currentD20roll == 0 ? '' : '$currentD20roll',
+                    style: scaledStyle,
+                    semanticsLabel: currentD20roll.toString(),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    });
+  }
+}
+
+
+

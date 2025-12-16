@@ -1,0 +1,249 @@
+import 'package:gabys_wonderful_app/widgets/dice.dart';
+import 'package:gabys_wonderful_app/pages/roll_ability_checks_page.dart';
+import 'package:flutter/material.dart';
+import 'dart:math';
+
+
+class DnDGameState extends ChangeNotifier {
+  // DnD specific variables: 
+  var d20rolls = <RollInfo>[];
+  var currentD20roll = 0;
+  int? advRoll1;
+  int? advRoll2;
+  bool? showAdvantage = false; // true for advantage, false for disadvantage, null for normal
+
+  // A list of d20 assets to choose from
+  static const d20AssetsList = [
+    'assets/d20_black.riv',
+    'assets/d20_blue.riv',
+    'assets/d20_green.riv',
+    'assets/d20_amber.riv',
+    'assets/d20_ruby.riv',
+    'assets/d20_white.riv',
+    'assets/d20_yellow.riv',
+    'assets/d20_pink.riv',
+  ];
+  
+  final dicePool = List.generate(
+    8,
+    (i) => D20Die(rivAsset: d20AssetsList[i % d20AssetsList.length]),
+  );
+
+  var currentD20Die = D20Die();
+  // A list of dice that have been "jailed" (removed from the pool)
+  final diceJail = <D20Die>[];
+
+  // DnD Damage Roll specific
+  var last10DamageRolls = <RollDnDDamage>[];
+  RollDnDDamage? currentDamageRoll;
+
+  // DnD skill checks specific
+  // Map of skill name to whether it is checked for advantage. The mode here is a record, not a setting. 
+  final Map<String, ({List<int?> rolls, String mode})?> abilityRollResults = {
+    "Strength": (rolls: <int?>[], mode: "Normal"),    
+    "Dexterity": (rolls: <int?>[], mode: "Normal"),
+    "Constitution": (rolls: <int?>[], mode: "Normal"),
+    "Intelligence": (rolls: <int?>[], mode: "Normal"),
+    "Wisdom": (rolls: <int?>[], mode: "Normal"),
+    "Charisma": (rolls: <int?>[], mode: "Normal"),
+    "Acrobatics": (rolls: <int?>[], mode: "Normal"),
+    "Animal Handling": (rolls: <int?>[], mode: "Normal"),
+    "Arcana": (rolls: <int?>[], mode: "Normal"),
+    "Athletics": (rolls: <int?>[], mode: "Normal"),
+    "Deception": (rolls: <int?>[], mode: "Normal"),
+    "History": (rolls: <int?>[], mode: "Normal"),
+    "Insight": (rolls: <int?>[], mode: "Normal"),
+    "Intimidation": (rolls: <int?>[], mode: "Normal"),
+    "Investigation": (rolls: <int?>[], mode: "Normal"),
+    "Medicine": (rolls: <int?>[], mode: "Normal"),
+    "Nature": (rolls: <int?>[], mode: "Normal"),
+    "Perception": (rolls: <int?>[], mode: "Normal"),
+    "Performance": (rolls: <int?>[], mode: "Normal"),
+    "Persuasion": (rolls: <int?>[], mode: "Normal"),
+  };
+
+  // Use a Map to store ability proficiency state for each ability
+  final Map<String, TextEditingController> abilityProficiency = {
+    "Strength": TextEditingController(),
+    "Athletics": TextEditingController(),
+    "Dexterity": TextEditingController(),
+    "Acrobatics": TextEditingController(),
+    "Sleight of Hand": TextEditingController(),
+    "Stealth": TextEditingController(),
+    "Intelligence": TextEditingController(),
+    "Arcana": TextEditingController(),
+    "History": TextEditingController(),
+    "Investigation": TextEditingController(),
+    "Nature": TextEditingController(),
+    "Religion": TextEditingController(),
+    "Wisdom": TextEditingController(),
+    "Animal Handling": TextEditingController(),
+    "Insight": TextEditingController(),
+    "Medicine": TextEditingController(),
+    "Perception": TextEditingController(),
+    "Survival": TextEditingController(),
+    "Charisma": TextEditingController(),
+    "Deception": TextEditingController(),
+    "Intimidation": TextEditingController(),
+    "Performance": TextEditingController(),
+    "Persuasion": TextEditingController(),
+  };
+
+  // Also store controllers/values for each skill
+  final Map<String, TextEditingController> abilityControllers = {
+    "Strength": TextEditingController(),
+    "Athletics": TextEditingController(),
+    "Dexterity": TextEditingController(),
+    "Acrobatics": TextEditingController(),
+    "Sleight of Hand": TextEditingController(),
+    "Stealth": TextEditingController(),
+    "Intelligence": TextEditingController(),
+    "Arcana": TextEditingController(),
+    "History": TextEditingController(),
+    "Investigation": TextEditingController(),
+    "Nature": TextEditingController(),
+    "Religion": TextEditingController(),
+    "Wisdom": TextEditingController(),
+    "Animal Handling": TextEditingController(),
+    "Insight": TextEditingController(),
+    "Medicine": TextEditingController(),
+    "Perception": TextEditingController(),
+    "Survival": TextEditingController(),
+    "Charisma": TextEditingController(),
+    "Deception": TextEditingController(),
+    "Intimidation": TextEditingController(),
+    "Performance": TextEditingController(),
+    "Persuasion": TextEditingController(),
+  };
+
+  // Also store other bonuses for each ability
+  final Map<String, TextEditingController> otherBonusControllers = {
+    "Strength": TextEditingController(),
+    "Athletics": TextEditingController(),
+    "Dexterity": TextEditingController(),
+    "Acrobatics": TextEditingController(),
+    "Sleight of Hand": TextEditingController(),
+    "Stealth": TextEditingController(),
+    "Intelligence": TextEditingController(),
+    "Arcana": TextEditingController(),
+    "History": TextEditingController(),
+    "Investigation": TextEditingController(),
+    "Nature": TextEditingController(),
+    "Religion": TextEditingController(),
+    "Wisdom": TextEditingController(),
+    "Animal Handling": TextEditingController(),
+    "Insight": TextEditingController(),
+    "Medicine": TextEditingController(),
+    "Perception": TextEditingController(),
+    "Survival": TextEditingController(),
+    "Charisma": TextEditingController(),
+    "Deception": TextEditingController(),
+    "Intimidation": TextEditingController(),
+    "Performance": TextEditingController(),
+    "Persuasion": TextEditingController(),
+  };
+
+  // advantage/disadvantage/normal mode for each ability check
+  final Map<String, String> rollModes = {
+    for (var ability in RollAbilityChecksPage.abilityNames) ability: "Normal",
+  };
+
+  // ========== Methods ==========
+
+  void jailDie(D20Die die) {
+    diceJail.add(die);
+    notifyListeners();
+  }
+
+  void onTapDieInHolder(D20Die die, String holderLabel) {
+    if (holderLabel == "Dice Jail") {
+      // Move die from jail to pool
+      diceJail.remove(die);
+      dicePool.add(die);
+    } else {
+      // Move die from pool to current and move current to pool
+      dicePool.add(currentD20Die);
+      currentD20Die = die;
+      dicePool.remove(die);
+      currentD20roll = 0; // reset current roll
+      d20rolls = []; // reset rolls when a die is changed
+      advRoll1 = null;
+      advRoll2 = null;
+      showAdvantage = null; // reset advantage/disadvantage state
+    }
+    notifyListeners();
+  }
+
+  void rollD20Normal() {
+    currentD20roll = currentD20Die.roll();
+    d20rolls.add(RollInfo(currentD20roll, null));
+    showAdvantage = null; // null for normal roll
+    advRoll1 = null;
+    advRoll2 = null;
+    notifyListeners();
+  }
+
+  void rollD20WithAdvantage() {
+    advRoll1 = currentD20Die.roll();
+    advRoll2 = currentD20Die.roll();
+    currentD20roll = max(advRoll1!, advRoll2!);
+    d20rolls.add(RollInfo(currentD20roll, true, roll1: advRoll1, roll2: advRoll2, chosen: currentD20roll));
+    showAdvantage = true; // true for advantage
+    notifyListeners();  
+  }
+
+  void rollD20WithDisadvantage() {
+    advRoll1 = currentD20Die.roll();
+    advRoll2 = currentD20Die.roll();
+    currentD20roll = min(advRoll1!, advRoll2!);
+    d20rolls.add(RollInfo(currentD20roll, false, roll1: advRoll1, roll2: advRoll2, chosen: currentD20roll));
+    showAdvantage = false; // false for disadvantage
+    notifyListeners();
+  }
+
+  void rollAbilityCheck(String abilityName, String mode) { 
+    // Remembers both rolls and the mode.  
+    if (mode == "Advantage") {
+      var roll1 = D20Die().roll();
+      var roll2 = D20Die().roll();
+      var chosen = max(roll1, roll2);
+      abilityRollResults[abilityName] = (
+          rolls: <int?>[roll1, roll2, chosen],
+          mode: "Advantage",
+      );
+    } else if (mode == "Disadvantage") {
+      var roll1 = D20Die().roll();
+      var roll2 = D20Die().roll();
+      var chosen = min(roll1, roll2);
+      abilityRollResults[abilityName] = (
+          rolls: <int?>[roll1, roll2, chosen],
+          mode: "Disadvantage",
+      );    
+    } else { // Normal
+      abilityRollResults[abilityName] = (
+          rolls: <int> [D20Die().roll()],
+          mode: "Normal",
+      );
+    }
+    notifyListeners();
+  }
+
+  void updateAbilityCheckRollMode(String abilityName, String mode) {
+    rollModes[abilityName] = mode;
+    notifyListeners();
+  }
+
+  void setCurrentDamageRoll(RollDnDDamage roll) {
+    currentDamageRoll = roll;
+    notifyListeners();
+  }
+
+  void addDamageRoll(RollDnDDamage roll) {
+    last10DamageRolls.add(roll);
+    if (last10DamageRolls.length > 11) {
+      last10DamageRolls.removeAt(0); // keep only the last 10 rolls
+    }
+    notifyListeners();
+  }
+
+}

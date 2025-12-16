@@ -1,0 +1,82 @@
+name: gabys_wonderful_app
+description: "A digital dice roller for DnD, CoC and Daggerheart."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  english_words: ^4.0.0
+  provider: ^6.1.5
+  rive: ^0.13.10   # check pub.dev for the latest version
+  in_app_purchase: ^3.1.7
+  url_launcher_ios: ^6.3.4
+  url_launcher_android: ^6.1.7
+  url_launcher: ^6.1.10
+  font_awesome_flutter: ^10.7.0
+  flutter_svg: ^2.1.1 # add appropriate version
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: "^0.14.4"
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/icon/icon.png"
+  min_sdk_android: 21 # android min sdk min:16, default 21
+  web:
+    generate: true
+    image_path: "assets/icon/icon.png"
+    background_color: "#hexcode"
+    theme_color: "#hexcode"
+  windows:
+    generate: true
+    image_path: "assets/icon/icon.png"
+    icon_size: 48 # min:48, max:256, default: 48
+  macos:
+    generate: true
+    image_path: "assets/icon/icon.png"
+
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/d100_gray.png
+    - assets/d100_red.png
+    - assets/d100_blue.png
+    - assets/d100_green.png
+    - assets/d100_yellow.png
+    - assets/d100_amber.png
+    - assets/d100_violet.png
+    - assets/d100_sea.png
+    - assets/d100_glow.png
+    - assets/d20_yellow.riv
+    - assets/d20_black.riv
+    - assets/d20_ruby.riv
+    - assets/d20_ruby.png
+    - assets/d20_blue.riv
+    - assets/d20_white.riv
+    - assets/d20_green.riv
+    - assets/d20_amber.riv
+    - assets/d20_pink.riv
+    - assets/d20.riv
+    - assets/damage.png
+    - assets/ability.png
+    - assets/item_bonus.png
+    - assets/d12_hope.png
+    - assets/d12_fear.png
+    - assets/d12_raw.png
+    - assets/d6.png
+    - assets/damage_dice/d4.png
+    - assets/damage_dice/d6.png
+    - assets/damage_dice/d8.png
+    - assets/damage_dice/d10.png
+    - assets/damage_dice/d12.png
+    - assets/damage_dice/d20.png
+    - assets/damage_dice/d100.png

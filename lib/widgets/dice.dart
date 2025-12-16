@@ -1,0 +1,291 @@
+import 'dart:math';
+import 'package:flutter/material.dart';
+import 'package:gabys_wonderful_app/state/coc_state.dart';
+import 'package:gabys_wonderful_app/state/dnd_state.dart';
+import 'package:rive/rive.dart' as rive;
+import 'package:provider/provider.dart';
+
+class Die<T> {
+  // A generic die class that can represent a die with any type of face (e.g., int, String, etc.)
+  final List<T> faces;
+  final Random _rng = Random();
+
+  /// Standard constructor: pass in any list of faces
+  Die(this.faces) {
+    if (faces.isEmpty) {
+      throw ArgumentError('A die must have at least one face.');
+    }
+  }
+
+  /// Named constructor for numeric dice (d6, d20, etc.)
+  factory Die.numeric(int sides) {
+    if (sides < 1) {
+      throw ArgumentError('A die must have at least one side.');
+    }
+    return Die<int>(List.generate(sides, (i) => i + 1)) as Die<T>;
+  }
+
+  /// Roll the die once
+  T roll() => faces[_rng.nextInt(faces.length)];
+
+  int get sides => faces.length;
+}
+
+class D100Die extends Die<int> {
+  final String imageAsset; // png asset path
+
+  D100Die({this.imageAsset = 'assets/d100_gray.png'})
+    : super(List.generate(100, (i) => i + 1));
+}
+
+class D20Die extends Die<int> {
+  final String rivAsset; // instance field
+
+  D20Die({this.rivAsset = 'assets/d20.riv'})
+    : super(List.generate(20, (i) => i + 1));
+}
+
+class D12Die extends Die<int> {
+  final String pngAsset; // instance field
+
+  D12Die({this.pngAsset = 'assets/d12_raw.png'})
+    : super(List.generate(12, (i) => i + 1));
+}
+
+class D6Die extends Die<int> {
+  final String rivAsset; // instance field
+
+  D6Die({this.rivAsset = 'assets/d12.riv'})
+    : super(List.generate(6, (i) => i + 1));
+}
+
+class PointyHexagonClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final path = Path();
+
+    final w = size.width;
+    final h = size.height;
+
+    // The hexagon is basically 6 points around a circle (60° apart)
+    final centerX = w / 2;
+    final centerY = h / 2;
+    final radius = min(w, h) / 2;
+
+    for (int i = 0; i < 6; i++) {
+      final angleDeg = 60 * i - 90; // -90° starts with a corner pointing up
+      final angleRad = angleDeg * pi / 180;
+      final x = centerX + radius * cos(angleRad);
+      final y = centerY + radius * sin(angleRad);
+
+      if (i == 0) {
+        path.moveTo(x, y);
+      } else {
+        path.lineTo(x, y);
+      }
+    }
+
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(CustomClipper<Path> oldClipper) => false;
+}
+
+// A class to hold roll information DnD and CoC
+class RollInfo {
+  final int? value; // the value of the roll for normal rolls.
+  final bool? advantage; // true = advantage, false = disadvantage, null = normal
+  final int? roll1; // for advantage/disadvantage rolls
+  final int? roll2; // for advantage/disadvantage rolls
+  final int? chosen; // the chosen roll for advantage/disadvantage rolls
+
+  RollInfo(this.value, this.advantage, {this.roll1, this.roll2, this.chosen});
+}
+
+// A class to hold roll information for Daggerheart
+class RollInfoDaggerheart {
+  final bool? advantage; // true = advantage, false = disadvantage, null = normal
+  // In Daggerheart, advantage means add D6 roll, disadvantage means subtract D6 roll
+  final int? rollHope; // for advantage/disadvantage rolls
+  final int? rollFear; // for advantage/disadvantage rolls
+  final int? rollD6; // the D6 roll for advantage/disadvantage
+  final int? chosen; // the chosen roll
+  final bool? withHope; // true = with hope, false = with fear
+
+  RollInfoDaggerheart(
+    this.advantage, {
+    this.rollHope,
+    this.rollFear,
+    this.rollD6,
+    this.chosen,
+    this.withHope,
+  });
+}
+
+class RollDnDDamage {
+  final int total; // the total damage rolled
+  final int diceRoll; // the base damage (without modifiers)
+  final int abilityMod; // the ability modifier damage
+  final int otherBonus; // any other bonus damage
+  final int sides; // the type of die rolled (e.g., 6 for d6, 8 for d8, etc.)
+  final int count; // the number of dice rolled
+  final List<int> diceRolls; // the individual dice rolls
+
+  RollDnDDamage(
+    this.total,
+    this.diceRoll,
+    this.abilityMod,
+    this.otherBonus,
+    this.sides,
+    this.count,
+    this.diceRolls,
+  );
+}
+
+class DiceHolderCard extends StatelessWidget {
+  // A card that holds a die. The die can be any type of die (d4, d6, d8, d10, d12, d20).
+  // The card should display the die
+  final String label; // <-- declare a field
+
+  const DiceHolderCard({super.key, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    var appState = context.watch<DnDGameState>();
+    var diceInHolder = <D20Die>[];
+    if (label == "Dice Jail") {
+      // Use diceJail instead of dicePool
+      diceInHolder = appState.diceJail;
+    } else {
+      diceInHolder = appState.dicePool;
+    }
+
+    return Card(
+      child: SizedBox(
+        width: 200, // increase width so multiple dice fit
+        height: 120,
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(label, style: TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    children: diceInHolder.map((die) {
+                      return ClipPath(
+                        clipper: PointyHexagonClipper(),
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final diceSize =
+                                min(
+                                      constraints.maxWidth,
+                                      constraints.maxHeight,
+                                    ) /
+                                    4 -
+                                4; // adjust size based on available space
+                            return InkWell(
+                              onTap: () {
+                                appState.onTapDieInHolder(die, label);
+                              },
+                              child: SizedBox(
+                                width: diceSize,
+                                height: diceSize,
+                                child: rive.RiveAnimation.asset(
+                                  die.rivAsset,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class DiceHolderCardD100 extends StatelessWidget {
+  // A card that holds a die. The die can be any type of die (d4, d6, d8, d10, d12, d20).
+  // The card should display the die
+  final String label; // <-- declare a field
+
+  const DiceHolderCardD100({super.key, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    var appState = context.watch<CoCGameState>();
+    var diceInHolder = <D100Die>[];
+    if (label == "Dice Jail") {
+      // Use diceJail instead of dicePool
+      diceInHolder = appState.diceJailD100;
+    } else {
+      diceInHolder = appState.dicePoolD100;
+    }
+
+    return Card(
+      child: SizedBox(
+        width: 200, // increase width so multiple dice fit
+        height: 120,
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(label, style: TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    children: diceInHolder.map((die) {
+                      return ClipPath(
+                        clipper: PointyHexagonClipper(),
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final diceSize =
+                                min(
+                                      constraints.maxWidth,
+                                      constraints.maxHeight,
+                                    ) /
+                                    4 -
+                                4; // adjust size based on available space
+                            return InkWell(
+                              onTap: () {
+                                appState.onTapDieInHolderD100(die, label);
+                              },
+                              child: SizedBox(
+                                width: diceSize,
+                                height: diceSize,
+                                child: Image.asset(
+                                  die.imageAsset,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
