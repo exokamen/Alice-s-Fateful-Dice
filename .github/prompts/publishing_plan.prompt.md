@@ -1,7 +1,7 @@
 # Google Play Store Release Checklist for Alice's Fateful Dice
 
 ## 1. Google Play Console Setup
-- [ ] **Create Developer Account**: Go to [Google Play Console](https://play.google.com/console) and sign up ($25 one-time fee).
+- [X] **Create Developer Account**: Go to [Google Play Console](https://play.google.com/console) and sign up ($25 one-time fee).
 - [ ] **Verify Identity**: Complete the identity verification process.
 
 ## 2. Prepare Store Assets
@@ -12,7 +12,7 @@
 
 ## 3. Store Listing Details
 - [X] **App Name**: "Alice's Fateful Dice" (max 30 chars).
-- [x] **Short Description**: Max 80 chars. A TTRPG dice roller: D&D, Daggerheart, CoC support. No ads, no tracking.
+- [X] **Short Description**: Max 80 chars. A TTRPG dice roller: D&D, Daggerheart, CoC support. No ads, no tracking.
 - [X] **Full Description**: Max 4000 chars: 
       1. Clean, intuitive interface with visual feedback
       2. No ads, no tracking - just dice
@@ -20,7 +20,7 @@
       4. Stat tracking and roll history
       5. Perfect for in-person or online games
       6. Fast, responsive, works offline
-- [ ] **Privacy Policy URL**: A hosted URL containing your privacy policy.
+- [ ] **Privacy Policy URL**: A hosted URL containing your privacy policy. TODO: Add email contact info.
 
 ## 4. App Content & Compliance
 - [ ] **Content Rating**: Complete the questionnaire to get an IARC rating.
