@@ -137,6 +137,7 @@ class TableTextField extends StatelessWidget {
         controller: controller,
         keyboardType: TextInputType.number,
         inputFormatters: [
+          // ignore: deprecated_member_use
           FilteringTextInputFormatter.allow(RegExp(r'^-?\d*$')),
         ],
         decoration: const InputDecoration(

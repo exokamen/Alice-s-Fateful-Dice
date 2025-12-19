@@ -5,6 +5,9 @@ import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
 
 class RollAbilityChecksPage extends StatelessWidget {
+  // ignore: deprecated_member_use
+  static final _signedIntPattern = RegExp(r'^-?\d*');
+
   // A page that allows the user to fill in their D&D modifiers (e.g., strength, dexterity, etc.)
   // The user can then use these modifiers when rolling dice on the DnD page.
   const RollAbilityChecksPage({super.key});
@@ -125,9 +128,7 @@ class RollAbilityChecksPage extends StatelessWidget {
                         decimal: false,
                       ),
                       inputFormatters: [
-                        FilteringTextInputFormatter.allow(
-                          RegExp(r'^-?\d*'),
-                        ), // Allows negative numbers
+                        FilteringTextInputFormatter.allow(_signedIntPattern),
                       ],
                     ),
                     SizedBox(height: 12),
@@ -144,9 +145,7 @@ class RollAbilityChecksPage extends StatelessWidget {
                         decimal: false,
                       ),
                       inputFormatters: [
-                        FilteringTextInputFormatter.allow(
-                          RegExp(r'^-?\d*'),
-                        ), // Allows negative numbers
+                        FilteringTextInputFormatter.allow(_signedIntPattern),
                       ],
                     ),
                     SizedBox(height: 12),
@@ -163,9 +162,7 @@ class RollAbilityChecksPage extends StatelessWidget {
                         decimal: false,
                       ),
                       inputFormatters: [
-                        FilteringTextInputFormatter.allow(
-                          RegExp(r'^-?\d*'),
-                        ), // Allows negative numbers
+                        FilteringTextInputFormatter.allow(_signedIntPattern),
                       ],
                     ),
                     SizedBox(height: 12),
