@@ -152,6 +152,12 @@ class DnDGameState extends ChangeNotifier {
 
   void jailDie(D20Die die) {
     diceJail.add(die);
+    // Reset roll state when jailing a die
+    d20rolls = [];
+    currentD20roll = 0;
+    advRoll1 = null;
+    advRoll2 = null;
+    showAdvantage = null;
     notifyListeners();
   }
 

@@ -2,9 +2,18 @@ import 'package:gabys_wonderful_app/widgets/dice.dart';
 import 'package:flutter/material.dart';
 import 'dart:math';
 
+/// Factory function type for creating D100 dice (for testing)
+typedef D100DieFactory = D100Die Function();
+
 class CoCGameState extends ChangeNotifier {
+  // Factory for creating D100 dice (allows injection for testing)
+  final D100DieFactory _d100Factory;
+
+  CoCGameState({D100DieFactory? d100Factory})
+    : _d100Factory = d100Factory ?? (() => D100Die());
+
   // Call of Cthulhu specific
-  var currentD100Die = D100Die();
+  late var currentD100Die = _d100Factory();
   var d100rolls = <RollInfo>[];
   var currentD100roll = 0;
   int? advRoll1D100;
@@ -56,10 +65,15 @@ class CoCGameState extends ChangeNotifier {
     showAdvantageD100 = false; // false for disadvantage
     notifyListeners();
   }
-
   void jailDieD100(D100Die die) {
-      diceJailD100.add(die);
-      notifyListeners();
+    diceJailD100.add(die);
+    // Reset roll state when jailing a die
+    d100rolls = [];
+    currentD100roll = 0;
+    advRoll1D100 = null;
+    advRoll2D100 = null;
+    showAdvantageD100 = null;
+    notifyListeners();
   }
   
   void onTapDieInHolderD100(D100Die die, String holderLabel) {

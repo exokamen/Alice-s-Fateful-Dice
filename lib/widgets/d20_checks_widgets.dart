@@ -190,8 +190,6 @@ class ElevatedButtonJailDie extends StatelessWidget {
           appState.currentD20Die =
               dice.D20Die(); // no dice at all (this would be a bug)
         } // get a random die from the pool or jail if pool is empty
-        appState.d20rolls = []; // reset rolls when a die is jailed
-        appState.currentD20roll = 0; // reset current roll
       },
 
       icon: const Icon(Icons.remove_circle_outline),
