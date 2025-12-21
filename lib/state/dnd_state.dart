@@ -44,27 +44,27 @@ class DnDGameState extends ChangeNotifier {
 
   // DnD skill checks specific
   // Map of skill name to whether it is checked for advantage. The mode here is a record, not a setting. 
-  final Map<String, ({List<int?> rolls, String mode})?> abilityRollResults = {
-    "Strength": (rolls: <int?>[], mode: "Normal"),    
-    "Dexterity": (rolls: <int?>[], mode: "Normal"),
-    "Constitution": (rolls: <int?>[], mode: "Normal"),
-    "Intelligence": (rolls: <int?>[], mode: "Normal"),
-    "Wisdom": (rolls: <int?>[], mode: "Normal"),
-    "Charisma": (rolls: <int?>[], mode: "Normal"),
-    "Acrobatics": (rolls: <int?>[], mode: "Normal"),
-    "Animal Handling": (rolls: <int?>[], mode: "Normal"),
-    "Arcana": (rolls: <int?>[], mode: "Normal"),
-    "Athletics": (rolls: <int?>[], mode: "Normal"),
-    "Deception": (rolls: <int?>[], mode: "Normal"),
-    "History": (rolls: <int?>[], mode: "Normal"),
-    "Insight": (rolls: <int?>[], mode: "Normal"),
-    "Intimidation": (rolls: <int?>[], mode: "Normal"),
-    "Investigation": (rolls: <int?>[], mode: "Normal"),
-    "Medicine": (rolls: <int?>[], mode: "Normal"),
-    "Nature": (rolls: <int?>[], mode: "Normal"),
-    "Perception": (rolls: <int?>[], mode: "Normal"),
-    "Performance": (rolls: <int?>[], mode: "Normal"),
-    "Persuasion": (rolls: <int?>[], mode: "Normal"),
+  final Map<String, ({List<int?> rolls, String mode, List<int>? extraDiceTotals, int? extraDiceSum})?> abilityRollResults = {
+    "Strength": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),    
+    "Dexterity": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
+    "Constitution": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
+    "Intelligence": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
+    "Wisdom": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
+    "Charisma": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
+    "Acrobatics": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
+    "Animal Handling": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
+    "Arcana": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
+    "Athletics": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
+    "Deception": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
+    "History": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
+    "Insight": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
+    "Intimidation": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
+    "Investigation": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
+    "Medicine": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
+    "Nature": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
+    "Perception": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
+    "Performance": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
+    "Persuasion": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
   };
 
   // Use a Map to store ability proficiency state for each ability
@@ -151,6 +151,15 @@ class DnDGameState extends ChangeNotifier {
   // advantage/disadvantage/normal mode for each ability check
   final Map<String, String> rollModes = {
     for (var ability in RollAbilityChecksPage.abilityNames) ability: "Normal",
+  };
+
+  // Extra dice per ability check: ability name -> list of {count, sides} pairs
+  final Map<String, List<({int count, int sides})>> abilityExtraDiceConfigs = {
+    for (var ability in RollAbilityChecksPage.abilityNames) ability: [],
+  };
+  // Results from the last roll of extra dice per ability
+  final Map<String, List<({int sides, List<int> rolls, int total})>> abilityExtraDiceResults = {
+    for (var ability in RollAbilityChecksPage.abilityNames) ability: [],
   };
 
   // ========== Methods ==========
@@ -269,6 +278,11 @@ class DnDGameState extends ChangeNotifier {
   }
 
   void rollAbilityCheck(String abilityName, String mode) { 
+    // Roll extra dice first
+    final extraResults = _rollAbilityExtraDice(abilityName);
+    final extraTotals = extraResults.map((r) => r.total).toList();
+    final extraSum = extraTotals.isEmpty ? null : extraTotals.fold(0, (a, b) => a + b);
+    
     // Remembers both rolls and the mode.  
     if (mode == "Advantage") {
       var roll1 = D20Die().roll();
@@ -277,6 +291,8 @@ class DnDGameState extends ChangeNotifier {
       abilityRollResults[abilityName] = (
           rolls: <int?>[roll1, roll2, chosen],
           mode: "Advantage",
+          extraDiceTotals: extraTotals.isEmpty ? null : extraTotals,
+          extraDiceSum: extraSum,
       );
     } else if (mode == "Disadvantage") {
       var roll1 = D20Die().roll();
@@ -285,11 +301,15 @@ class DnDGameState extends ChangeNotifier {
       abilityRollResults[abilityName] = (
           rolls: <int?>[roll1, roll2, chosen],
           mode: "Disadvantage",
+          extraDiceTotals: extraTotals.isEmpty ? null : extraTotals,
+          extraDiceSum: extraSum,
       );    
     } else { // Normal
       abilityRollResults[abilityName] = (
           rolls: <int> [D20Die().roll()],
           mode: "Normal",
+          extraDiceTotals: extraTotals.isEmpty ? null : extraTotals,
+          extraDiceSum: extraSum,
       );
     }
     notifyListeners();
@@ -298,6 +318,52 @@ class DnDGameState extends ChangeNotifier {
   void updateAbilityCheckRollMode(String abilityName, String mode) {
     rollModes[abilityName] = mode;
     notifyListeners();
+  }
+
+  // Ability extra dice methods
+  void addAbilityExtraDie(String abilityName) {
+    abilityExtraDiceConfigs[abilityName]?.add((count: 1, sides: 4));
+    notifyListeners();
+  }
+
+  void updateAbilityExtraDie(String abilityName, int index, {int? count, int? sides}) {
+    final configs = abilityExtraDiceConfigs[abilityName];
+    if (configs != null && index >= 0 && index < configs.length) {
+      final current = configs[index];
+      configs[index] = (
+        count: count ?? current.count,
+        sides: sides ?? current.sides,
+      );
+      notifyListeners();
+    }
+  }
+
+  void removeAbilityExtraDie(String abilityName, int index) {
+    final configs = abilityExtraDiceConfigs[abilityName];
+    final results = abilityExtraDiceResults[abilityName];
+    if (configs != null && index >= 0 && index < configs.length) {
+      configs.removeAt(index);
+      if (results != null && index < results.length) {
+        results.removeAt(index);
+      }
+      notifyListeners();
+    }
+  }
+
+  List<({int sides, List<int> rolls, int total})> _rollAbilityExtraDice(String abilityName) {
+    final configs = abilityExtraDiceConfigs[abilityName] ?? [];
+    final results = <({int sides, List<int> rolls, int total})>[];
+    final rng = Random();
+    for (final config in configs) {
+      final rolls = <int>[];
+      for (int i = 0; i < config.count; i++) {
+        rolls.add(rng.nextInt(config.sides) + 1);
+      }
+      final total = rolls.fold(0, (sum, roll) => sum + roll);
+      results.add((sides: config.sides, rolls: rolls, total: total));
+    }
+    abilityExtraDiceResults[abilityName] = results;
+    return results;
   }
 
   void setCurrentDamageRoll(RollDnDDamage roll) {

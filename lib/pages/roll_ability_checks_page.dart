@@ -188,6 +188,13 @@ class RollAbilityChecksPage extends StatelessWidget {
                         }
                       },
                     ),
+                    SizedBox(height: 12),
+
+                    // Extra Dice Section
+                    AbilityExtraDiceSection(
+                      appState: appState,
+                      abilityName: ability,
+                    ),
                   ],
                 ),
               ),

@@ -1,6 +1,233 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:alices_fateful_dice/state/dnd_state.dart';
 //import 'package:rive/rive.dart';
+
+// Available die types for extra dice
+const List<int> availableAbilityDieSides = [4, 6, 8, 10, 12, 20];
+
+class AbilityExtraDiceSection extends StatelessWidget {
+  const AbilityExtraDiceSection({
+    super.key,
+    required this.appState,
+    required this.abilityName,
+  });
+
+  final DnDGameState appState;
+  final String abilityName;
+
+  @override
+  Widget build(BuildContext context) {
+    final configs = appState.abilityExtraDiceConfigs[abilityName] ?? [];
+    final results = appState.abilityExtraDiceResults[abilityName] ?? [];
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // List of extra dice rows
+        ...configs.asMap().entries.map((entry) {
+          final index = entry.key;
+          final config = entry.value;
+          final result = index < results.length ? results[index] : null;
+          return AbilityExtraDiceRow(
+            appState: appState,
+            abilityName: abilityName,
+            index: index,
+            count: config.count,
+            sides: config.sides,
+            result: result,
+          );
+        }),
+        // Add die button
+        const SizedBox(height: 8),
+        AbilityAddDieButton(appState: appState, abilityName: abilityName),
+      ],
+    );
+  }
+}
+
+class AbilityExtraDiceRow extends StatelessWidget {
+  const AbilityExtraDiceRow({
+    super.key,
+    required this.appState,
+    required this.abilityName,
+    required this.index,
+    required this.count,
+    required this.sides,
+    this.result,
+  });
+
+  final DnDGameState appState;
+  final String abilityName;
+  final int index;
+  final int count;
+  final int sides;
+  final ({int sides, List<int> rolls, int total})? result;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Count field
+          SizedBox(
+            width: 50,
+            child: TextField(
+              keyboardType: TextInputType.number,
+              textAlign: TextAlign.center,
+              decoration: const InputDecoration(
+                isDense: true,
+                contentPadding: EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                border: OutlineInputBorder(),
+              ),
+              controller: TextEditingController(text: count.toString()),
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(2),
+              ],
+              onChanged: (value) {
+                final newCount = int.tryParse(value);
+                if (newCount != null && newCount > 0 && newCount <= 20) {
+                  appState.updateAbilityExtraDie(abilityName, index, count: newCount);
+                }
+              },
+            ),
+          ),
+          const SizedBox(width: 8),
+          // Die type dropdown
+          DropdownButton<int>(
+            value: sides,
+            items: availableAbilityDieSides.map((s) {
+              return DropdownMenuItem(
+                value: s,
+                child: Text('d$s'),
+              );
+            }).toList(),
+            onChanged: (newSides) {
+              if (newSides != null) {
+                appState.updateAbilityExtraDie(abilityName, index, sides: newSides);
+              }
+            },
+          ),
+          const SizedBox(width: 8),
+          // Result display with die image
+          SizedBox(
+            width: 50,
+            height: 50,
+            child: result != null
+                ? Tooltip(
+                    message: result!.rolls.join(' + '),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        // Die image
+                        Image.asset(
+                          'assets/damage_dice/d${result!.sides}.png',
+                          width: 50,
+                          height: 50,
+                          fit: BoxFit.contain,
+                        ),
+                        // Result text overlay with black outline
+                        Container(
+                          padding: const EdgeInsets.all(4),
+                          child: Stack(
+                            children: [
+                              // Black outline (stroke)
+                              Text(
+                                '${result!.total}',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 20,
+                                  foreground: Paint()
+                                    ..style = PaintingStyle.stroke
+                                    ..strokeWidth = 2
+                                    ..color = Colors.black,
+                                ),
+                              ),
+                              // White fill
+                              Text(
+                                '${result!.total}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 20,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      // Die image (greyed out)
+                      Opacity(
+                        opacity: 0.4,
+                        child: Image.asset(
+                          'assets/damage_dice/d$sides.png',
+                          width: 50,
+                          height: 50,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                      // Placeholder text
+                      const Text(
+                        '—',
+                        style: TextStyle(
+                          fontSize: 18,
+                          color: Colors.grey,
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+          const SizedBox(width: 8),
+          // Delete button
+          IconButton(
+            icon: const Icon(Icons.close, size: 20),
+            onPressed: () {
+              appState.removeAbilityExtraDie(abilityName, index);
+            },
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            tooltip: 'Remove die',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class AbilityAddDieButton extends StatelessWidget {
+  const AbilityAddDieButton({
+    super.key,
+    required this.appState,
+    required this.abilityName,
+  });
+
+  final DnDGameState appState;
+  final String abilityName;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: () {
+        appState.addAbilityExtraDie(abilityName);
+      },
+      icon: const Icon(Icons.add, size: 18),
+      label: const Text('Add die'),
+      style: TextButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      ),
+    );
+  }
+}
 
 class SkillTableRow extends StatelessWidget {
   final String abilityName;
@@ -10,7 +237,7 @@ class SkillTableRow extends StatelessWidget {
   final TextEditingController controllerOther;
   final String rollMode;
   final ValueChanged<String> onRollModeChanged;
-  final ({String mode, List<int?> rolls})? rollResult;
+  final ({String mode, List<int?> rolls, List<int>? extraDiceTotals, int? extraDiceSum})? rollResult;
   final VoidCallback onRoll;
 
   const SkillTableRow({
@@ -151,7 +378,7 @@ class TableTextField extends StatelessWidget {
 }
 
 class FinalResultDisplay extends StatelessWidget {
-  final ({String mode, List<int?> rolls})? rollResult;
+  final ({String mode, List<int?> rolls, List<int>? extraDiceTotals, int? extraDiceSum})? rollResult;
   final int modifier;
   final int proficiency;
   final int other;
@@ -230,6 +457,9 @@ class FinalResultDisplay extends StatelessWidget {
       );
     }
 
+    final extraSum = rollResult?.extraDiceSum ?? 0;
+    final grandTotal = total != null ? total + extraSum : null;
+
     Widget totalBox = total != null
         ? Container(
             margin: const EdgeInsets.only(left: 6),
@@ -239,7 +469,7 @@ class FinalResultDisplay extends StatelessWidget {
               borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
-              '$total',
+              extraSum > 0 ? '$grandTotal' : '$total',
               style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
@@ -278,7 +508,8 @@ class FinalResultDisplay extends StatelessWidget {
                   Text(
                     ' ${modifier >= 0 ? '+' : '-'} ${modifier.abs()}'
                     ' ${proficiency >= 0 ? '+' : '-'} ${proficiency.abs()}'
-                    ' ${other >= 0 ? '+' : '-'} ${other.abs()} =',
+                    ' ${other >= 0 ? '+' : '-'} ${other.abs()}'
+                    '${extraSum > 0 ? ' + $extraSum' : ''} =',
                     style: TextStyle(
                       color: Colors.black,
                       fontWeight: FontWeight.bold,
@@ -295,7 +526,7 @@ class FinalResultDisplay extends StatelessWidget {
 }
 
 class DieRollButton extends StatelessWidget {
-  final ({String mode, List<int?> rolls})? rollResult;
+  final ({String mode, List<int?> rolls, List<int>? extraDiceTotals, int? extraDiceSum})? rollResult;
   final VoidCallback onRoll;
 
   const DieRollButton({
