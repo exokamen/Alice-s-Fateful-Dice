@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gabys_wonderful_app/widgets/dice.dart';
+import 'package:alices_fateful_dice/widgets/dice.dart';
 
 void main() {
   group('Die class', () {

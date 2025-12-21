@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:gabys_wonderful_app/widgets/dice.dart' as dice;
-import 'package:gabys_wonderful_app/state/dagger_state.dart';
-import 'package:gabys_wonderful_app/widgets/daggerheart_displays.dart' as displays;
+import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
+import 'package:alices_fateful_dice/state/dagger_state.dart';
+import 'package:alices_fateful_dice/widgets/daggerheart_displays.dart' as displays;
 
   // Implement the Daggerheart page: 
   // Action rolls: Use the DnD advantage/disadvantage rolls as a visual reference

@@ -1,4 +1,4 @@
-import 'package:gabys_wonderful_app/widgets/dice.dart';
+import 'package:alices_fateful_dice/widgets/dice.dart';
 import 'package:flutter/material.dart';
 
 class DaggerheartGameState extends ChangeNotifier {

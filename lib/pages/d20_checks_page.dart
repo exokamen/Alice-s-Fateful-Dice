@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:gabys_wonderful_app/state/dnd_state.dart';
+import 'package:alices_fateful_dice/state/dnd_state.dart';
 import 'dart:math';
 import 'package:provider/provider.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-import 'package:gabys_wonderful_app/widgets/big_d20_roll.dart';
-import 'package:gabys_wonderful_app/widgets/dice.dart' as dice;
-import 'package:gabys_wonderful_app/widgets/d20_checks_widgets.dart' as widgets;
+import 'package:alices_fateful_dice/widgets/big_d20_roll.dart';
+import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
+import 'package:alices_fateful_dice/widgets/d20_checks_widgets.dart' as widgets;
 
 class D20ChecksPage extends StatelessWidget {
   // This is the DnD page. It should allow the user to roll a d20 and see statistics about their rolls.

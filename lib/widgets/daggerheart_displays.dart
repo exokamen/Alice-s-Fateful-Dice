@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:gabys_wonderful_app/widgets/dice.dart' as dice;
+import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
 import 'dart:math' as math;
-import 'package:gabys_wonderful_app/state/dagger_state.dart';
+import 'package:alices_fateful_dice/state/dagger_state.dart';
 
 class DisplayD12HopeFear extends StatelessWidget {
   // Displays the two D12 dice (Hope and Fear), the current rolls, and buttons to roll with advantage/disadvantage

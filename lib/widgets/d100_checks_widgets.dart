@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:gabys_wonderful_app/state/coc_state.dart';
-import 'package:gabys_wonderful_app/widgets/dice.dart' as dice;
+import 'package:alices_fateful_dice/state/coc_state.dart';
+import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
 import 'dart:math';
 
 class RollStatsCard extends StatelessWidget {

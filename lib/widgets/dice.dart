@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:gabys_wonderful_app/state/coc_state.dart';
-import 'package:gabys_wonderful_app/state/dnd_state.dart';
+import 'package:alices_fateful_dice/state/coc_state.dart';
+import 'package:alices_fateful_dice/state/dnd_state.dart';
 import 'package:rive/rive.dart' as rive;
 import 'package:provider/provider.dart';
 

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import 'package:rive/rive.dart';
-import 'package:gabys_wonderful_app/widgets/dice.dart' as dice;
+import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
 
 
 class BigD20Roll extends StatelessWidget {

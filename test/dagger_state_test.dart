@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gabys_wonderful_app/state/dagger_state.dart';
+import 'package:alices_fateful_dice/state/dagger_state.dart';
 
 void main() {
   group('DaggerheartGameState', () {

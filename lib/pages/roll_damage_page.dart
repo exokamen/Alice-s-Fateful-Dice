@@ -4,9 +4,9 @@ import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'dart:math';
-import 'package:gabys_wonderful_app/state/dnd_state.dart';
-import 'package:gabys_wonderful_app/widgets/roll_damage_displays.dart';
-import 'package:gabys_wonderful_app/widgets/dice.dart' as dice;
+import 'package:alices_fateful_dice/state/dnd_state.dart';
+import 'package:alices_fateful_dice/widgets/roll_damage_displays.dart';
+import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
 
 class RollDamagePage extends StatefulWidget {
   const RollDamagePage({super.key});

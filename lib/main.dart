@@ -3,10 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-import 'package:gabys_wonderful_app/state/dnd_state.dart';
-import 'package:gabys_wonderful_app/state/coc_state.dart';
-import 'package:gabys_wonderful_app/state/dagger_state.dart';
-import 'package:gabys_wonderful_app/widgets/sidebar.dart';
+import 'package:alices_fateful_dice/state/dnd_state.dart';
+import 'package:alices_fateful_dice/state/coc_state.dart';
+import 'package:alices_fateful_dice/state/dagger_state.dart';
+import 'package:alices_fateful_dice/widgets/sidebar.dart';
 
 import 'pages/dnd_page.dart'; 
 import 'pages/d20_checks_page.dart'; // Import the D20ChecksPage
@@ -60,18 +60,15 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   void initState() {
     super.initState();
-    // Do not call MediaQuery.of(context) here because the element
-    // tree (and inherited widgets) isn't fully available yet.
-    // Set a sensible default and compute the real value after the
-    // first frame when MediaQuery is available.
     isSidebarVisible = false;
+  }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final screenWidth = MediaQuery.of(context).size.width;
+  void _closeSidebar() {
+    if (isSidebarVisible) {
       setState(() {
-        isSidebarVisible = screenWidth >= 600;
+        isSidebarVisible = false;
       });
-    });
+    }
   }
 
   @override
@@ -102,9 +99,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
     return Scaffold(
       appBar: AppBar(
-        // Reduce spacing so the title sits closer to the leading icon.
         titleSpacing: 4.0,
-        // Slightly increase the leading area so the outlined icon fits.
         leadingWidth: 64.0,
         leading: Padding(
           padding: const EdgeInsets.only(left: 8.0, right: 4.0),
@@ -124,7 +119,6 @@ class _MyHomePageState extends State<MyHomePage> {
             ),
           ),
         ),
-        // Show the label near the icon; hide if the sidebar is open.
         title: LayoutBuilder(
           builder: (context, constraints) {
             if (isSidebarVisible) return const SizedBox.shrink();
@@ -135,9 +129,7 @@ class _MyHomePageState extends State<MyHomePage> {
                     'More Games',
                     overflow: TextOverflow.ellipsis,
                     maxLines: 1,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleSmall,
+                    style: Theme.of(context).textTheme.titleSmall,
                   ),
                 ),
               ],
@@ -151,33 +143,42 @@ class _MyHomePageState extends State<MyHomePage> {
         left: false,
         right: false,
         top: false,
-        child: Row(
+        child: Stack(  // Changed from Row to Stack
           children: [
-            // ----- COLLAPSIBLE SIDEBAR -----
-            AnimatedContainer(
+            // ----- MAIN PAGE (full width) -----
+            Positioned.fill(
+              child: page,
+            ),
+            // ----- OVERLAY SCRIM (tap to dismiss) -----
+            if (isSidebarVisible)
+              Positioned.fill(
+                child: GestureDetector(
+                  onTap: _closeSidebar,
+                  child: Container(
+                    color: Colors.black54,
+                  ),
+                ),
+              ),
+            // ----- SIDEBAR OVERLAY -----
+            AnimatedPositioned(  // Changed from AnimatedContainer to AnimatedPositioned
               duration: const Duration(milliseconds: 300),
               curve: Curves.easeInOut,
-              width: isSidebarVisible ? null : 0,
-              child: isSidebarVisible
-                  ? ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minWidth: 120,
-                        maxWidth: 200,
-                      ),
-                      child: IntrinsicWidth(
-                        child: Sidebar(
-                          selectedIndex: selectedIndex,
-                          onDestinationSelected: (i) {
-                            setState(() => selectedIndex = i);
-                          },
-                        ),
-                      ),
-                    )
-                  : const SizedBox.shrink(),
-            ),
-            // ----- MAIN PAGE -----
-            Expanded(
-              child: page,
+              left: isSidebarVisible ? 0 : -250,
+              top: 0,
+              bottom: 0,
+              width: 200,
+              child: Material(
+                elevation: 8,
+                child: Sidebar(
+                  selectedIndex: selectedIndex,
+                  onDestinationSelected: (i) {
+                    setState(() {
+                      selectedIndex = i;
+                      isSidebarVisible = false;
+                    });
+                  },
+                ),
+              ),
             ),
           ],
         ),

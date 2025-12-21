@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:gabys_wonderful_app/state/dnd_state.dart';
+import 'package:alices_fateful_dice/state/dnd_state.dart';
 
 class CurrentDamageRoll extends StatelessWidget {
   final DnDGameState appState;
