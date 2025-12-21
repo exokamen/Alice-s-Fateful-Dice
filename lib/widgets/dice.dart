@@ -100,8 +100,10 @@ class RollInfo {
   final int? roll1; // for advantage/disadvantage rolls
   final int? roll2; // for advantage/disadvantage rolls
   final int? chosen; // the chosen roll for advantage/disadvantage rolls
+  final List<int>? extraDiceTotals; // totals from each extra die roll
+  final int? extraDiceSum; // sum of all extra dice totals
 
-  RollInfo(this.value, this.advantage, {this.roll1, this.roll2, this.chosen});
+  RollInfo(this.value, this.advantage, {this.roll1, this.roll2, this.chosen, this.extraDiceTotals, this.extraDiceSum});
 }
 
 // A class to hold roll information for Daggerheart

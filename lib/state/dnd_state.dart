@@ -12,6 +12,11 @@ class DnDGameState extends ChangeNotifier {
   int? advRoll2;
   bool? showAdvantage = false; // true for advantage, false for disadvantage, null for normal
 
+  // Extra dice configuration: list of {count, sides} pairs
+  var extraDiceConfigs = <({int count, int sides})>[];
+  // Results from the last roll of extra dice: list of {sides, rolls, total}
+  var extraDiceResults = <({int sides, List<int> rolls, int total})>[];
+
   // A list of d20 assets to choose from
   static const d20AssetsList = [
     'assets/d20_black.riv',
@@ -182,7 +187,12 @@ class DnDGameState extends ChangeNotifier {
 
   void rollD20Normal() {
     currentD20roll = currentD20Die.roll();
-    d20rolls.add(RollInfo(currentD20roll, null));
+    _rollExtraDice();
+    final extraTotals = extraDiceResults.map((r) => r.total).toList();
+    final extraSum = extraTotals.isEmpty ? null : extraTotals.fold(0, (a, b) => a + b);
+    d20rolls.add(RollInfo(currentD20roll, null, 
+      extraDiceTotals: extraTotals.isEmpty ? null : extraTotals,
+      extraDiceSum: extraSum));
     showAdvantage = null; // null for normal roll
     advRoll1 = null;
     advRoll2 = null;
@@ -193,7 +203,12 @@ class DnDGameState extends ChangeNotifier {
     advRoll1 = currentD20Die.roll();
     advRoll2 = currentD20Die.roll();
     currentD20roll = max(advRoll1!, advRoll2!);
-    d20rolls.add(RollInfo(currentD20roll, true, roll1: advRoll1, roll2: advRoll2, chosen: currentD20roll));
+    _rollExtraDice();
+    final extraTotals = extraDiceResults.map((r) => r.total).toList();
+    final extraSum = extraTotals.isEmpty ? null : extraTotals.fold(0, (a, b) => a + b);
+    d20rolls.add(RollInfo(currentD20roll, true, roll1: advRoll1, roll2: advRoll2, chosen: currentD20roll,
+      extraDiceTotals: extraTotals.isEmpty ? null : extraTotals,
+      extraDiceSum: extraSum));
     showAdvantage = true; // true for advantage
     notifyListeners();  
   }
@@ -202,9 +217,55 @@ class DnDGameState extends ChangeNotifier {
     advRoll1 = currentD20Die.roll();
     advRoll2 = currentD20Die.roll();
     currentD20roll = min(advRoll1!, advRoll2!);
-    d20rolls.add(RollInfo(currentD20roll, false, roll1: advRoll1, roll2: advRoll2, chosen: currentD20roll));
+    _rollExtraDice();
+    final extraTotals = extraDiceResults.map((r) => r.total).toList();
+    final extraSum = extraTotals.isEmpty ? null : extraTotals.fold(0, (a, b) => a + b);
+    d20rolls.add(RollInfo(currentD20roll, false, roll1: advRoll1, roll2: advRoll2, chosen: currentD20roll,
+      extraDiceTotals: extraTotals.isEmpty ? null : extraTotals,
+      extraDiceSum: extraSum));
     showAdvantage = false; // false for disadvantage
     notifyListeners();
+  }
+
+  // Extra dice methods
+  void addExtraDie() {
+    extraDiceConfigs.add((count: 1, sides: 4));
+    notifyListeners();
+  }
+
+  void updateExtraDie(int index, {int? count, int? sides}) {
+    if (index >= 0 && index < extraDiceConfigs.length) {
+      final current = extraDiceConfigs[index];
+      extraDiceConfigs[index] = (
+        count: count ?? current.count,
+        sides: sides ?? current.sides,
+      );
+      notifyListeners();
+    }
+  }
+
+  void removeExtraDie(int index) {
+    if (index >= 0 && index < extraDiceConfigs.length) {
+      extraDiceConfigs.removeAt(index);
+      // Also remove result if it exists
+      if (index < extraDiceResults.length) {
+        extraDiceResults.removeAt(index);
+      }
+      notifyListeners();
+    }
+  }
+
+  void _rollExtraDice() {
+    extraDiceResults = [];
+    final rng = Random();
+    for (final config in extraDiceConfigs) {
+      final rolls = <int>[];
+      for (int i = 0; i < config.count; i++) {
+        rolls.add(rng.nextInt(config.sides) + 1);
+      }
+      final total = rolls.fold(0, (sum, roll) => sum + roll);
+      extraDiceResults.add((sides: config.sides, rolls: rolls, total: total));
+    }
   }
 
   void rollAbilityCheck(String abilityName, String mode) { 

@@ -151,6 +151,10 @@ class D20ChecksPage extends StatelessWidget {
               children: [
                 // Always reserve the dice area with fixed height
                 diceArea(),
+                const SizedBox(height: 8),
+
+                // Extra dice section (Add die button and configurable rows)
+                widgets.ExtraDiceSection(appState: appState),
                 const SizedBox(height: 12),
 
                 // Action buttons bar (responsive)
@@ -285,94 +289,138 @@ class D20ChecksPage extends StatelessWidget {
                   ),
                 );
               }
+              
+              // Build the chip content with extra dice support
+              final hasExtras = rollInfo.extraDiceTotals != null && rollInfo.extraDiceTotals!.isNotEmpty;
+              final extraSum = rollInfo.extraDiceSum ?? 0;
+              final totalWithExtras = (rollInfo.value ?? 0) + extraSum;
+              
+              // Format extra dice string: "+ 4, + 14, + 3" or "..." if too long
+              String extrasStr = '';
+              if (hasExtras) {
+                final extrasList = rollInfo.extraDiceTotals!.map((e) => '+ $e').toList();
+                if (extrasList.length > 2) {
+                  extrasStr = ' + ...';
+                } else {
+                  extrasStr = ' ${extrasList.join(' ')}';
+                }
+              }
+              
               return Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                  child: Chip(
-                    label: SizedBox(
-                      height: 20,
-                      child: Center(
-                        child: rollInfo.advantage == null
-                            ? Text(
-                                rollInfo.value?.toString() ?? '',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
+                  child: Tooltip(
+                    message: hasExtras 
+                        ? 'Extras: ${rollInfo.extraDiceTotals!.map((e) => '+ $e').join(', ')} = $totalWithExtras'
+                        : '',
+                    child: Chip(
+                      label: SizedBox(
+                        height: 20,
+                        child: Center(
+                          child: rollInfo.advantage == null
+                              ? Text(
+                                  hasExtras 
+                                      ? '${rollInfo.value}$extrasStr = $totalWithExtras'
+                                      : rollInfo.value?.toString() ?? '',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 11,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                )
+                              : FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(6),
+                                          color: rollInfo.chosen == rollInfo.roll1
+                                              ? (rollInfo.advantage == true
+                                                    ? Colors.green[300]
+                                                    : Colors.red[300])
+                                              : const Color.fromARGB(
+                                                  0,
+                                                  224,
+                                                  224,
+                                                  224,
+                                                ),
+                                        ),
+                                        child: Text(
+                                          rollInfo.roll1.toString(),
+                                          style: TextStyle(
+                                            fontWeight:
+                                                rollInfo.chosen == rollInfo.roll1
+                                                ? FontWeight.bold
+                                                : FontWeight.normal,
+                                            color: Colors.black,
+                                            fontSize: 11,
+                                          ),
+                                        ),
+                                      ),
+                                      const Text(
+                                        '|',
+                                        style: TextStyle(color: Colors.black54, fontSize: 11),
+                                      ),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(6),
+                                          color: rollInfo.chosen == rollInfo.roll2
+                                              ? (rollInfo.advantage == true
+                                                    ? Colors.green[300]
+                                                    : Colors.red[300])
+                                              : const Color.fromARGB(
+                                                  0,
+                                                  224,
+                                                  224,
+                                                  224,
+                                                ),
+                                        ),
+                                        child: Text(
+                                          rollInfo.roll2.toString(),
+                                          style: TextStyle(
+                                            fontWeight:
+                                                rollInfo.chosen == rollInfo.roll2
+                                                ? FontWeight.bold
+                                                : FontWeight.normal,
+                                            color: Colors.black,
+                                            fontSize: 11,
+                                          ),
+                                        ),
+                                      ),
+                                      if (hasExtras) ...[
+                                        Text(
+                                          extrasStr,
+                                          style: const TextStyle(fontSize: 11),
+                                        ),
+                                        Text(
+                                          ' = $totalWithExtras',
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 11,
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
                                 ),
-                              )
-                            : Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(6),
-                                      color: rollInfo.chosen == rollInfo.roll1
-                                          ? (rollInfo.advantage == true
-                                                ? Colors.green[300]
-                                                : Colors.red[300])
-                                          : const Color.fromARGB(
-                                              0,
-                                              224,
-                                              224,
-                                              224,
-                                            ),
-                                    ),
-                                    child: Text(
-                                      rollInfo.roll1.toString(),
-                                      style: TextStyle(
-                                        fontWeight:
-                                            rollInfo.chosen == rollInfo.roll1
-                                            ? FontWeight.bold
-                                            : FontWeight.normal,
-                                        color: Colors.black,
-                                      ),
-                                    ),
-                                  ),
-                                  const Text(
-                                    ' | ',
-                                    style: TextStyle(color: Colors.black54),
-                                  ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(6),
-                                      color: rollInfo.chosen == rollInfo.roll2
-                                          ? (rollInfo.advantage == true
-                                                ? Colors.green[300]
-                                                : Colors.red[300])
-                                          : const Color.fromARGB(
-                                              0,
-                                              224,
-                                              224,
-                                              224,
-                                            ),
-                                    ),
-                                    child: Text(
-                                      rollInfo.roll2.toString(),
-                                      style: TextStyle(
-                                        fontWeight:
-                                            rollInfo.chosen == rollInfo.roll2
-                                            ? FontWeight.bold
-                                            : FontWeight.normal,
-                                        color: Colors.black,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                        ),
                       ),
+                      backgroundColor: rollInfo.value == 20
+                          ? Colors
+                                .amber[300] //const Color.fromARGB(255, 8, 180, 94)
+                          : rollInfo.value == 1
+                          ? Colors
+                                .pink[200] //const Color.fromARGB(255, 230, 152, 152)
+                          : Colors.grey[200],
                     ),
-                    backgroundColor: rollInfo.value == 20
-                        ? Colors
-                              .amber[300] //const Color.fromARGB(255, 8, 180, 94)
-                        : rollInfo.value == 1
-                        ? Colors
-                              .pink[200] //const Color.fromARGB(255, 230, 152, 152)
-                        : Colors.grey[200],
                   ),
                 ),
               );
