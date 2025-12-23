@@ -132,7 +132,7 @@ class _MyHomePageState extends State<MyHomePage> {
               children: [
                 Flexible(
                   child: Text(
-                    'More Games',
+                    'Select Mode',
                     overflow: TextOverflow.ellipsis,
                     maxLines: 1,
                     style: Theme.of(context).textTheme.titleSmall,

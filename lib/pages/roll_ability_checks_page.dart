@@ -305,9 +305,63 @@ class RollAbilityChecksPage extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        return SizedBox(
-          height: constraints.maxHeight,
-          child: buildModifiersTable(appState),
+        return Column(
+          children: [
+            // Title Card
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Card(
+                elevation: 4,
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      // Scale font size based on available width
+                      double fontSize;
+                      if (constraints.maxWidth < 250) {
+                        fontSize = 16;
+                      } else if (constraints.maxWidth < 350) {
+                        fontSize = 20;
+                      } else {
+                        fontSize = 24;
+                      }
+                      
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            width: 30,
+                            height: 30,
+                            child: Image.asset('assets/ability.png'),
+                          ),
+                          const SizedBox(width: 12),
+                          Flexible(
+                            child: Text(
+                              "Ability Checks\nSaving Throws",
+                              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                fontSize: fontSize,
+                              ),
+                              textAlign: TextAlign.center,
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 2,
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+            // List of ability checks
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: buildModifiersTable(appState),
+              ),
+            ),
+          ],
         );
       },
     );

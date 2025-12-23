@@ -51,7 +51,7 @@ class WelcomePage extends StatelessWidget {
                     const SizedBox(height: 12),
                     _GameButton(
                       label: 'Ability Checks & Saving Throws',
-                      icon: Icon(FontAwesomeIcons.shieldHeart),
+                      icon: Image.asset('assets/ability.png', width: 24, height: 24),
                       onPressed: () => onNavigate(2),
                     ),
                     const SizedBox(height: 12),
