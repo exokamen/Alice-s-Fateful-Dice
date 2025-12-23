@@ -34,6 +34,19 @@ class Sidebar extends StatelessWidget {
           Expanded(
             child: ListView(
               children: [
+                ListTile(
+                  dense: isNarrow,
+                  visualDensity: isNarrow ? VisualDensity.compact : null,
+                  contentPadding: EdgeInsets.symmetric(horizontal: tilePadding),
+                  title: Text(
+                    "Home",
+                    style: TextStyle(
+                      fontSize: titleFontSize,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  onTap: () => onDestinationSelected(0),
+                ),
                 // Collapsible section for D&D
                 ExpansionTile(
                   tilePadding: EdgeInsets.symmetric(horizontal: tilePadding),

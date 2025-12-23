@@ -1,3 +1,4 @@
+import 'package:alices_fateful_dice/pages/welcome_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -8,7 +9,6 @@ import 'package:alices_fateful_dice/state/coc_state.dart';
 import 'package:alices_fateful_dice/state/dagger_state.dart';
 import 'package:alices_fateful_dice/widgets/sidebar.dart';
 
-import 'pages/dnd_page.dart'; 
 import 'pages/d20_checks_page.dart'; // Import the D20ChecksPage
 import 'pages/roll_ability_checks_page.dart';
 import 'pages/roll_damage_page.dart';
@@ -53,8 +53,8 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  // Default to D20 Checks page on app launch
-  var selectedIndex = 1;
+  // Default to Welcome page on app launch
+  int selectedIndex = 0;
   late bool isSidebarVisible;
 
   @override
@@ -76,7 +76,13 @@ class _MyHomePageState extends State<MyHomePage> {
     Widget page;
     switch (selectedIndex) {
       case 0:
-        page = DnDPage();
+        page = WelcomePage(
+          onNavigate: (index) {
+            setState(() {
+              selectedIndex = index;
+            });
+          },
+        );
         break;
       case 1: 
         page = D20ChecksPage();
