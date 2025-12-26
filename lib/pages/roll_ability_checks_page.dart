@@ -3,6 +3,7 @@ import 'package:alices_fateful_dice/widgets/roll_skill_checks_widgets.dart';
 import 'package:alices_fateful_dice/state/dnd_state.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
+import 'package:alices_fateful_dice/widgets/ui_elements.dart' as ui_elements;
 
 class RollAbilityChecksPage extends StatelessWidget {
   // ignore: deprecated_member_use
@@ -204,101 +205,7 @@ class RollAbilityChecksPage extends StatelessWidget {
       },
     );
   }
-  // ------------- OLD TABLE
-  // Widget buildModifiersTable(AppState appState) {
-  // return SingleChildScrollView(
-  //   scrollDirection: Axis.horizontal,
-  //   child: SingleChildScrollView(
-  //     scrollDirection: Axis.vertical,
-  //     child: Table(
-  //       // Set explicit column widths to ensure proper sizing
-  //       columnWidths: const {
-  //         0: FixedColumnWidth(120),
-  //         1: FixedColumnWidth(80),
-  //         2: FixedColumnWidth(80),
-  //         3: FixedColumnWidth(80),
-  //         4: FixedColumnWidth(100),
-  //         5: FixedColumnWidth(80),
-  //         6: FixedColumnWidth(120),
-  //       },
-  //       children: [
-  //         TableRow( // Header row
-  //           decoration: BoxDecoration(color: Colors.grey[300]),
-  //           children: const [
-  //             Padding(
-  //               padding: EdgeInsets.all(8.0),
-  //               child: Text(
-  //                 'Ability / Save',
-  //                 style: TextStyle(fontWeight: FontWeight.bold),
-  //               ),
-  //             ),
-  //             Padding(
-  //               padding: EdgeInsets.all(8.0),
-  //               child: Text(
-  //                 'Ability Modifier',
-  //                 style: TextStyle(fontWeight: FontWeight.bold),
-  //               ),
-  //             ),
-  //             Padding(
-  //               padding: EdgeInsets.all(8.0),
-  //               child: Text(
-  //                 'Proficiency Bonus',
-  //                 style: TextStyle(fontWeight: FontWeight.bold),
-  //               ),
-  //             ),
-  //             Padding(
-  //               padding: EdgeInsets.all(8.0),
-  //               child: Text(
-  //                 'Other Bonus',
-  //                 style: TextStyle(fontWeight: FontWeight.bold),
-  //               ),
-  //             ),
-  //             Padding(
-  //               padding: EdgeInsets.all(8.0),
-  //               child: Text(
-  //                 'Advantage / Disadvantage',
-  //                 style: TextStyle(fontWeight: FontWeight.bold),
-  //                 textAlign: TextAlign.center,
-  //               )
-  //             ),
-  //             Padding(
-  //               padding: EdgeInsets.all(8.0),
-  //               child: Text(
-  //                 'Roll',
-  //                 style: TextStyle(fontWeight: FontWeight.bold),
-  //                 textAlign: TextAlign.center,
-  //               )
-  //             ),
-  //             Padding(
-  //               padding: EdgeInsets.all(8.0),
-  //               child: Text(
-  //                 'Result',
-  //                 style: TextStyle(fontWeight: FontWeight.bold),
-  //                 textAlign: TextAlign.center,
-  //               )
-  //             ),
-  //           ],
-  //         ),
-  //         // Add the TableRow widgets here for each skill
-  //         ...abilityNames.map((ability) => SkillTableRow(
-  //             abilityName: ability,
-  //             abilityNameBold: boldAbilities.contains(ability),
-  //             controllerModifier: appState.abilityControllers[ability]!,
-  //             controllerProficiency: appState.abilityProficiency[ability]!,
-  //             controllerOther: appState.otherBonusControllers[ability]!,
-  //             rollMode: appState.rollModes[ability]!,
-  //             onRollModeChanged: (mode) {
-  //                 appState.updateAbilityCheckRollMode(ability, mode);
-  //               },
-  //             rollResult: appState.abilityRollResults[ability],
-  //             onRoll: () => appState.rollAbilityCheck(ability, appState.rollModes[ability]!),
-  //           ).buildTableRow()),
-  //         ],
-  //       ),
-  //     ),
-  //   );
-  // }
-
+ 
   @override
   Widget build(BuildContext context) {
     final appState = Provider.of<DnDGameState>(context);
@@ -310,48 +217,9 @@ class RollAbilityChecksPage extends StatelessWidget {
             // Title Card
             Padding(
               padding: const EdgeInsets.all(16.0),
-              child: Card(
-                elevation: 4,
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      // Scale font size based on available width
-                      double fontSize;
-                      if (constraints.maxWidth < 250) {
-                        fontSize = 16;
-                      } else if (constraints.maxWidth < 350) {
-                        fontSize = 20;
-                      } else {
-                        fontSize = 24;
-                      }
-                      
-                      return Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SizedBox(
-                            width: 30,
-                            height: 30,
-                            child: Image.asset('assets/ability.png'),
-                          ),
-                          const SizedBox(width: 12),
-                          Flexible(
-                            child: Text(
-                              "Ability Checks\nSaving Throws",
-                              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                fontSize: fontSize,
-                              ),
-                              textAlign: TextAlign.center,
-                              overflow: TextOverflow.ellipsis,
-                              maxLines: 2,
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
+              child: ui_elements.PageTitleCard(
+                icon: Image.asset('assets/ability.png'),
+                title: "Ability Checks\nSaving Throws",
               ),
             ),
             // List of ability checks

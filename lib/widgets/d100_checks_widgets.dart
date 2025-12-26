@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:alices_fateful_dice/state/coc_state.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
+import 'package:alices_fateful_dice/widgets/ui_elements.dart';
 import 'dart:math';
 
 class RollStatsCard extends StatelessWidget {
@@ -128,12 +129,12 @@ class ElevatedButtonRollD100 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ElevatedButton.icon(
+    return GameButton(
       onPressed: () {
         appState.rollD100Normal();
       },
       icon: Icon(icon),
-      label: Text('Roll D100'),
+      label: 'Roll D100',
     );
   }
 }
@@ -145,12 +146,12 @@ class ElevatedButtonRollDisadvantage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ElevatedButton.icon(
+    return GameButton(
       onPressed: () {
         appState.rollD100WithDisadvantage();
       },
       icon: const Icon(Icons.arrow_downward),
-      label: const Text('Disadvantage'),
+      label: 'Disadvantage',
     );
   }
 }
@@ -162,12 +163,12 @@ class ElevatedButtonRollAdvantage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ElevatedButton.icon(
+    return GameButton(
       onPressed: () {
         appState.rollD100WithAdvantage();
       },
       icon: const Icon(Icons.arrow_upward),
-      label: const Text('Advantage'),
+      label: 'Advantage',
     );
   }
 }
@@ -179,7 +180,7 @@ class ElevatedButtonJailDie extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ElevatedButton.icon(
+    return GameButton(
       onPressed: () {
         appState.jailDieD100(
           appState.currentD100Die,
@@ -195,9 +196,8 @@ class ElevatedButtonJailDie extends StatelessWidget {
               dice.D100Die(); // no dice at all (this would be a bug)
         } // get a random die from the pool or jail if pool is empty
       },
-
       icon: const Icon(Icons.remove_circle_outline),
-      label: const Text('Jail Die'),
+      label: 'Jail Die',
     );
   }
 }

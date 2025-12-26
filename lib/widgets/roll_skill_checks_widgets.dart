@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:alices_fateful_dice/state/dnd_state.dart';
+import 'package:alices_fateful_dice/widgets/ui_elements.dart';
 //import 'package:rive/rive.dart';
 
 // Available die types for extra dice
@@ -216,15 +217,10 @@ class AbilityAddDieButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextButton.icon(
+    return AddButton(
       onPressed: () {
         appState.addAbilityExtraDie(abilityName);
       },
-      icon: const Icon(Icons.add, size: 18),
-      label: const Text('Add die'),
-      style: TextButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      ),
     );
   }
 }

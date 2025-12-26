@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:alices_fateful_dice/widgets/ui_elements.dart' as ui_elements;
 
 class WelcomePage extends StatelessWidget {
   final Function(int) onNavigate;
@@ -12,7 +13,6 @@ class WelcomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
@@ -37,28 +37,43 @@ class WelcomePage extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 40),
-                
+                // Any dice Section
+                _GameSystemSection(
+                  title: 'Any Dice Roller',
+                  icon: FontAwesomeIcons.dice,
+                  children: [
+                    ui_elements.GameButton(
+                      label: 'Roll Any Number of Dice',
+                      icon: Icon(FontAwesomeIcons.dice),
+                      onPressed: () => onNavigate(1),
+                      alignment: Alignment.centerLeft,
+                    ),
+                  ],
+                ),
                 // D&D Section
                 _GameSystemSection(
                   title: 'Dungeons & Dragons',
                   icon: FontAwesomeIcons.dragon,
                   children: [
-                    _GameButton(
+                    ui_elements.GameButton(
                       label: 'D20 Checks',
                       icon: Icon(FontAwesomeIcons.diceD20),
-                      onPressed: () => onNavigate(1),
+                      onPressed: () => onNavigate(2),
+                      alignment: Alignment.centerLeft,
                     ),
                     const SizedBox(height: 12),
-                    _GameButton(
+                    ui_elements.GameButton(
                       label: 'Ability Checks & Saving Throws',
                       icon: Image.asset('assets/ability.png', width: 24, height: 24),
-                      onPressed: () => onNavigate(2),
+                      onPressed: () => onNavigate(3),
+                      alignment: Alignment.centerLeft,
                     ),
                     const SizedBox(height: 12),
-                    _GameButton(
+                    ui_elements.GameButton(
                       label: 'Roll Damage',
                       icon: Image.asset('assets/damage.png', width: 24, height: 24),
-                      onPressed: () => onNavigate(3),
+                      onPressed: () => onNavigate(4),
+                      alignment: Alignment.centerLeft,
                     ),
                   ],
                 ),
@@ -70,10 +85,11 @@ class WelcomePage extends StatelessWidget {
                   title: 'Call of Cthulhu',
                   icon: FontAwesomeIcons.octopusDeploy,
                   children: [
-                    _GameButton(
+                    ui_elements.GameButton(
                       label: 'D100 Checks',
                       icon: Icon(Icons.psychology),
-                      onPressed: () => onNavigate(4),
+                      onPressed: () => onNavigate(5),
+                      alignment: Alignment.centerLeft,
                     ),
                   ],
                 ),
@@ -82,13 +98,14 @@ class WelcomePage extends StatelessWidget {
                 
                 // Daggerheart Section
                 _GameSystemSection(
-                  title: 'Daggerheart RPG',
+                  title: 'Daggerheart',
                   icon: Icons.favorite,
                   children: [
-                    _GameButton(
+                    ui_elements.GameButton(
                       label: 'Duality Dice Checks',
                       icon: Icon(Icons.adjust),
-                      onPressed: () => onNavigate(5),
+                      onPressed: () => onNavigate(6),
+                      alignment: Alignment.centerLeft,
                     ),
                   ],
                 ),
@@ -127,11 +144,15 @@ class _GameSystemSection extends StatelessWidget {
               children: [
                 Icon(icon, size: 28, color: Colors.black87),
                 const SizedBox(width: 12),
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black,
+                Expanded(
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
+                    ),
+                    overflow: TextOverflow.visible,
+                    softWrap: true,
                   ),
                 ),
               ],
@@ -145,29 +166,3 @@ class _GameSystemSection extends StatelessWidget {
   }
 }
 
-class _GameButton extends StatelessWidget {
-  final String label;
-  final Widget icon;
-  final VoidCallback onPressed;
-
-  const _GameButton({
-    required this.label,
-    required this.icon,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return FilledButton.icon(
-      onPressed: onPressed,
-      icon: icon,
-      label: Text(label),
-      style: FilledButton.styleFrom(
-        backgroundColor: Colors.grey[100],
-        foregroundColor: Colors.black,
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
-        alignment: Alignment.centerLeft,
-      ),
-    );
-  }
-}

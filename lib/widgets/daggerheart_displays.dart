@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
+import 'package:alices_fateful_dice/widgets/ui_elements.dart';
 import 'dart:math' as math;
 import 'package:alices_fateful_dice/state/dagger_state.dart';
+import 'package:alices_fateful_dice/widgets/ui_elements.dart' as ui_elements;
 
 class DisplayD12HopeFear extends StatelessWidget {
   // Displays the two D12 dice (Hope and Fear), the current rolls, and buttons to roll with advantage/disadvantage
@@ -39,6 +41,11 @@ class DisplayD12HopeFear extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                // Title Card
+                ui_elements.PageTitleCard(
+                  icon: Icons.favorite,
+                  title: 'Daggerheart Duality Dice',
+                ),
                 // Always reserve the dice area with fixed height
                 diceArea(context, maxWidth),
                 const SizedBox(height: 12),
@@ -393,16 +400,13 @@ class ElevatedButtonDisadvRoll extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ElevatedButton(
+    return GameButton(
       onPressed: () {
         var advantage = false;
         appState.rollD12HopeFear(advantage);
       },
-      child: const Text(
-        'Disadvantage',
-        overflow: TextOverflow.ellipsis,
-        maxLines: 1,
-      ),
+      icon: const Icon(Icons.arrow_downward),
+      label: 'Disadvantage',
     );
   }
 }
@@ -414,16 +418,13 @@ class ElevatedButtonAdvantageRoll extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ElevatedButton(
+    return GameButton(
       onPressed: () {
         var advantage = true;
         appState.rollD12HopeFear(advantage);
       },
-      child: const Text(
-        'Advantage',
-        overflow: TextOverflow.ellipsis,
-        maxLines: 1,
-      ),
+      icon: const Icon(Icons.arrow_upward),
+      label: 'Advantage',
     );
   }
 }
@@ -440,17 +441,13 @@ class ElevatedButtonActionRoll extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ElevatedButton.icon(
+    return GameButton(
       onPressed: () {
         bool? advantage; // normal roll
         appState.rollD12HopeFear(advantage);
       },
       icon: Icon(icon),
-      label: const Text(
-        'Action Roll',
-        overflow: TextOverflow.ellipsis,
-        maxLines: 1,
-      ),
+      label: 'Action Roll',
     );
   }
 }

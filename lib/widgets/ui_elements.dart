@@ -1,0 +1,373 @@
+import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter/services.dart';
+
+class GameButton extends StatelessWidget {
+  final String label;
+  final Widget icon;
+  final VoidCallback onPressed;
+  final Alignment alignment;
+
+  const GameButton({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+    this.alignment = Alignment.center,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return FilledButton.icon(
+      onPressed: onPressed,
+      icon: icon,
+      label: Text(label),
+      style: FilledButton.styleFrom(
+        backgroundColor: Colors.grey[100],
+        foregroundColor: Colors.black,
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+        alignment: alignment,
+      ),
+    );
+  }
+}
+
+class AddButton extends StatelessWidget {
+  final VoidCallback onPressed;
+  final String label;
+
+  const AddButton({
+    super.key,
+    required this.onPressed,
+    this.label = 'Add die',
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: onPressed,
+      icon: const Icon(Icons.add, size: 18),
+      label: Text(label),
+      style: TextButton.styleFrom(
+        foregroundColor: Colors.black,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      ),
+    );
+  }
+}
+
+class PageTitleCard extends StatelessWidget {
+  final dynamic icon; // Can be either IconData or Widget
+  final String? title;
+
+  const PageTitleCard({
+    super.key,
+    required this.icon,
+    this.title
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 4,
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Scale font size based on available width
+          double fontSize;
+          if (constraints.maxWidth < 250) {
+            fontSize = 16;
+          } else if (constraints.maxWidth < 350) {
+            fontSize = 20;
+          } else {
+            fontSize = 24;
+          }
+          
+          // Determine icon widget
+          Widget iconWidget;
+          if (icon is IconData) {
+            iconWidget = Icon(icon as IconData, size: 30, color: Colors.black87);
+          } else if (icon is Widget) {
+            iconWidget = icon as Widget;
+          } else {
+            iconWidget = const Icon(Icons.error, size: 30);
+          }
+          
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(
+                width: 30,
+                height: 30,
+                child: iconWidget,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  title ?? '',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    fontSize: fontSize,
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 3,
+                  overflow: TextOverflow.visible,
+                  softWrap: true,
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    ),
+  );
+}
+}
+
+// Generic type for extra dice configuration
+class DiceConfig {
+  final int count;
+  final int sides;
+  
+  const DiceConfig({required this.count, required this.sides});
+}
+
+// Generic type for extra dice results
+class DiceResult {
+  final int sides;
+  final List<int> rolls;
+  final int total;
+  
+  const DiceResult({required this.sides, required this.rolls, required this.total});
+}
+
+class ExtraDiceSection extends StatelessWidget {
+  final List<DiceConfig> diceConfigs;
+  final List<DiceResult> diceResults;
+  final Function(int index, {int? count, int? sides}) onUpdateDie;
+  final Function(int index) onRemoveDie;
+  final VoidCallback onAddDie;
+  final Function(int index)? onRollDie;
+  final List<int> availableDieSides;
+
+  const ExtraDiceSection({
+    super.key,
+    required this.diceConfigs,
+    required this.diceResults,
+    required this.onUpdateDie,
+    required this.onRemoveDie,
+    required this.onAddDie,
+    this.onRollDie,
+    this.availableDieSides = const [4, 6, 8, 10, 12, 20],
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // List of extra dice rows
+        ...diceConfigs.asMap().entries.map((entry) {
+          final index = entry.key;
+          final config = entry.value;
+          final result = index < diceResults.length ? diceResults[index] : null;
+          return ExtraDiceRow(
+            index: index,
+            count: config.count,
+            sides: config.sides,
+            result: result,
+            onUpdateDie: onUpdateDie,
+            onRemoveDie: onRemoveDie,
+            onRollDie: onRollDie,
+            availableDieSides: availableDieSides,
+          );
+        }),
+        // Add die button
+        const SizedBox(height: 8),
+        AddButton(onPressed: onAddDie),
+      ],
+    );
+  }
+}
+
+class ExtraDiceRow extends StatelessWidget {
+  final int index;
+  final int count;
+  final int sides;
+  final DiceResult? result;
+  final Function(int index, {int? count, int? sides}) onUpdateDie;
+  final Function(int index) onRemoveDie;
+  final Function(int index)? onRollDie;
+  final List<int> availableDieSides;
+
+  const ExtraDiceRow({
+    super.key,
+    required this.index,
+    required this.count,
+    required this.sides,
+    this.result,
+    required this.onUpdateDie,
+    required this.onRemoveDie,
+    this.onRollDie,
+    required this.availableDieSides,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Count field
+          SizedBox(
+            width: 50,
+            child: TextField(
+              keyboardType: TextInputType.number,
+              textAlign: TextAlign.center,
+              decoration: const InputDecoration(
+                isDense: true,
+                contentPadding: EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                border: OutlineInputBorder(),
+              ),
+              controller: TextEditingController(text: count.toString()),
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(2),
+              ],
+              onChanged: (value) {
+                final newCount = int.tryParse(value);
+                if (newCount != null && newCount > 0 && newCount <= 20) {
+                  onUpdateDie(index, count: newCount);
+                }
+              },
+            ),
+          ),
+          const SizedBox(width: 8),
+          // Die type dropdown
+          DropdownButton<int>(
+            value: sides,
+            items: availableDieSides.map((s) {
+              return DropdownMenuItem(
+                value: s,
+                child: Text('d$s'),
+              );
+            }).toList(),
+            onChanged: (newSides) {
+              if (newSides != null) {
+                onUpdateDie(index, sides: newSides);
+              }
+            },
+          ),
+          const SizedBox(width: 8),
+          // Result display with die image
+          SizedBox(
+            width: 50,
+            height: 50,
+            child: result != null
+                ? Tooltip(
+                    message: result!.rolls.join(' + '),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        // Die image
+                        Image.asset(
+                          'assets/damage_dice/d${result!.sides}.png',
+                          width: 50,
+                          height: 50,
+                          fit: BoxFit.contain,
+                        ),
+                        // Result text overlay with black outline
+                        Container(
+                          padding: const EdgeInsets.all(4),
+                          child: Stack(
+                            children: [
+                              // Black outline (stroke)
+                              Text(
+                                '${result!.total}',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 20,
+                                  foreground: Paint()
+                                    ..style = PaintingStyle.stroke
+                                    ..strokeWidth = 2
+                                    ..color = Colors.black,
+                                ),
+                              ),
+                              // White fill
+                              Text(
+                                '${result!.total}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 20,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      // Die image (greyed out)
+                      Opacity(
+                        opacity: 0.4,
+                        child: Image.asset(
+                          'assets/damage_dice/d$sides.png',
+                          width: 50,
+                          height: 50,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                      // Placeholder text
+                      const Text(
+                        '—',
+                        style: TextStyle(
+                          fontSize: 22,
+                          color: Colors.black,
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+          const SizedBox(width: 8),
+          // Roll button
+            if (onRollDie != null)
+            SizedBox(
+              height: 32,
+              child: FilledButton(
+              onPressed: () => onRollDie!(index),
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.grey[100],
+                foregroundColor: Colors.black,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                elevation: 0,
+                shadowColor: Colors.transparent,
+              ),
+              child: const Text('Roll'),
+              ),
+            ),
+          const SizedBox(width: 8),
+          // Delete button
+          IconButton(
+            icon: const Icon(Icons.close, size: 20),
+            onPressed: () {
+              onRemoveDie(index);
+            },
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            tooltip: 'Remove die',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+

@@ -1,3 +1,4 @@
+import 'package:alices_fateful_dice/pages/any_dice_page.dart';
 import 'package:alices_fateful_dice/pages/welcome_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,6 +8,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:alices_fateful_dice/state/dnd_state.dart';
 import 'package:alices_fateful_dice/state/coc_state.dart';
 import 'package:alices_fateful_dice/state/dagger_state.dart';
+import 'package:alices_fateful_dice/state/any_dice_state.dart';
 import 'package:alices_fateful_dice/widgets/sidebar.dart';
 
 import 'pages/d20_checks_page.dart'; // Import the D20ChecksPage
@@ -30,6 +32,7 @@ class DiceApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider(create: (context) => AnyDiceState()),
         ChangeNotifierProvider(create: (context) => DnDGameState()),
         ChangeNotifierProvider(create: (context) => CoCGameState()),
         ChangeNotifierProvider(create: (context) => DaggerheartGameState()),
@@ -85,18 +88,21 @@ class _MyHomePageState extends State<MyHomePage> {
         );
         break;
       case 1: 
+        page = AnyDicePage();
+        break;
+      case 2: 
         page = D20ChecksPage();
         break;
-      case 2:
+      case 3:
         page = RollAbilityChecksPage(); 
         break;
-      case 3:
+      case 4:
         page = RollDamagePage(); 
         break;
-      case 4:
+      case 5:
         page = CthulhuPage(); 
         break;
-      case 5:
+      case 6:
         page = DaggerheartPage(); 
         break;
       default:

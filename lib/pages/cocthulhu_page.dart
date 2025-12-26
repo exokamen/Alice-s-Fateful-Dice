@@ -6,8 +6,8 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import 'package:alices_fateful_dice/widgets/big_d100_roll.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
-import 'package:alices_fateful_dice/widgets/d100_checks_widgets.dart'
-    as widgets;
+import 'package:alices_fateful_dice/widgets/d100_checks_widgets.dart' as widgets;
+import 'package:alices_fateful_dice/widgets/ui_elements.dart' as ui_elements;
 
 class CthulhuPage extends StatelessWidget {
   // This is the Call of Cthulhu page. It should allow the user to roll a d100 and see statistics about their rolls.
@@ -150,6 +150,12 @@ class CthulhuPage extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                // Title Card
+                ui_elements.PageTitleCard(
+                  icon: FontAwesomeIcons.octopusDeploy,
+                  title: 'Call of Cthulhu D100 Checks',
+                ),
+                const SizedBox(height: 12),
                 // Always reserve the dice area with fixed height
                 diceArea(),
                 const SizedBox(height: 12),

@@ -7,6 +7,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:alices_fateful_dice/widgets/big_d20_roll.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
 import 'package:alices_fateful_dice/widgets/d20_checks_widgets.dart' as widgets;
+import 'package:alices_fateful_dice/widgets/ui_elements.dart' as ui_elements;
 
 class D20ChecksPage extends StatelessWidget {
   // This is the DnD page. It should allow the user to roll a d20 and see statistics about their rolls.
@@ -149,12 +150,28 @@ class D20ChecksPage extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                // Title Card
+                ui_elements.PageTitleCard(
+                  icon: FontAwesomeIcons.dragon,
+                  title: 'Dungeons & Dragons d20 Checks',
+                ),
+                const SizedBox(height: 8),
                 // Always reserve the dice area with fixed height
                 diceArea(),
                 const SizedBox(height: 8),
 
                 // Extra dice section (Add die button and configurable rows)
-                widgets.ExtraDiceSection(appState: appState),
+                ui_elements.ExtraDiceSection(
+                  diceConfigs: appState.extraDiceConfigs
+                      .map((c) => ui_elements.DiceConfig(count: c.count, sides: c.sides))
+                      .toList(),
+                  diceResults: appState.extraDiceResults
+                      .map((r) => ui_elements.DiceResult(sides: r.sides, rolls: r.rolls, total: r.total))
+                      .toList(),
+                  onUpdateDie: (index, {count, sides}) => appState.updateExtraDie(index, count: count, sides: sides),
+                  onRemoveDie: (index) => appState.removeExtraDie(index),
+                  onAddDie: () => appState.addExtraDie(),
+                ),
                 const SizedBox(height: 12),
 
                 // Action buttons bar (responsive)

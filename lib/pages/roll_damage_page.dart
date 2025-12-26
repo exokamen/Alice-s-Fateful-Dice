@@ -7,6 +7,7 @@ import 'dart:math';
 import 'package:alices_fateful_dice/state/dnd_state.dart';
 import 'package:alices_fateful_dice/widgets/roll_damage_displays.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
+import 'package:alices_fateful_dice/widgets/ui_elements.dart' as ui_elements;
 
 class RollDamagePage extends StatefulWidget {
   const RollDamagePage({super.key});
@@ -50,50 +51,11 @@ class RollDamagePageState extends State<RollDamagePage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // Title Card
-                  Card(
-                    elevation: 4,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          // Scale font size based on available width
-                          double fontSize;
-                          if (constraints.maxWidth < 250) {
-                            fontSize = 16;
-                          } else if (constraints.maxWidth < 350) {
-                            fontSize = 20;
-                          } else {
-                            fontSize = 24;
-                          }
-                          
-                          return Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              SizedBox(
-                                width: 30,
-                                height: 30,
-                                child: Image.asset('assets/damage.png'),
-                              ),
-                              const SizedBox(width: 12),
-                              Flexible(
-                                child: Text(
-                                  "Damage Calculator",
-                                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: fontSize,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                  overflow: TextOverflow.ellipsis,
-                                  maxLines: 1,
-                                ),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                    ),
+                  ui_elements.PageTitleCard(
+                    icon: Image.asset('assets/damage.png'),
+                    title: "Roll Damage",
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
 
                   // Dice Selection Card
                   Card(
