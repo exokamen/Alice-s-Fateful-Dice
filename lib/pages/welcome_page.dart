@@ -39,11 +39,11 @@ class WelcomePage extends StatelessWidget {
                 const SizedBox(height: 40),
                 // Any dice Section
                 _GameSystemSection(
-                  title: 'Any Dice Roller',
+                  title: 'Custom Dice Rolls',
                   icon: FontAwesomeIcons.dice,
                   children: [
                     ui_elements.GameButton(
-                      label: 'Roll Any Number of Dice',
+                      label: 'Custom Dice Rolls',
                       icon: Icon(FontAwesomeIcons.dice),
                       onPressed: () => onNavigate(1),
                       alignment: Alignment.centerLeft,

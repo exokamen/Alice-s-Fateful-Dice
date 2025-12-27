@@ -52,7 +52,7 @@ class Sidebar extends StatelessWidget {
                   visualDensity: isNarrow ? VisualDensity.compact : null,
                   contentPadding: EdgeInsets.symmetric(horizontal: tilePadding),
                   title: Text(
-                    "Roll Any Dice",
+                    "Custom Dice Rolls",
                     style: TextStyle(fontSize: titleFontSize),
                   ),
                   selected: selectedIndex == 1,

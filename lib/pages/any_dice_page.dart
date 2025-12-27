@@ -21,7 +21,7 @@ class AnyDicePage extends StatelessWidget {
           padding: const EdgeInsets.all(16.0),
           child: ui_elements.PageTitleCard(
             icon: FontAwesomeIcons.dice,
-            title: 'Quick Roll',
+            title: 'Custom Dice Rolls',
           ),
         ),
         
@@ -121,8 +121,17 @@ class AnyDicePage extends StatelessWidget {
       maxItems = 10;
     }
 
-    final rolls = appState.rollHistory.take(maxItems).toList();
-    final rows = <List>[];
+    // Create a nullable list and populate it
+    final rolls = <({int total, List<({int sides, List<int> rolls, int total})> diceResults})?>[
+      ...appState.rollHistory.take(maxItems)
+    ];
+    
+    // Pad with nulls to always show maxItems slots
+    while (rolls.length < maxItems) {
+      rolls.add(null);
+    }
+    
+    final rows = <List<({int total, List<({int sides, List<int> rolls, int total})> diceResults})?>>[];
     for (int i = 0; i < rolls.length; i += columns) {
       rows.add(rolls.sublist(i, min(i + columns, rolls.length)));
     }
@@ -136,6 +145,29 @@ class AnyDicePage extends StatelessWidget {
           padding: EdgeInsets.only(bottom: isLastRow ? 0 : 8),
           child: Row(
             children: row.map((roll) {
+              // Handle empty slots
+              if (roll == null) {
+                return Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                    child: Card(
+                      margin: EdgeInsets.zero,
+                      child: ListTile(
+                        dense: true,
+                        title: Container(
+                          height: 20,
+                          color: Colors.transparent,
+                        ),
+                        subtitle: Container(
+                          height: 15,
+                          color: Colors.transparent,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }
+              
               final diceBreakdown = roll.diceResults
                   .map((d) => '${d.rolls.length}d${d.sides} = ${d.total}')
                   .join(', ');
