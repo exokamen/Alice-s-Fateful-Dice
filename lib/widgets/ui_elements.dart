@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+//import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter/services.dart';
+import 'package:alices_fateful_dice/widgets/dice.dart' show DiceConfig, DiceResult;
 
 class GameButton extends StatelessWidget {
   final String label;
@@ -39,7 +40,7 @@ class AddButton extends StatelessWidget {
   const AddButton({
     super.key,
     required this.onPressed,
-    this.label = 'Add die',
+    this.label = 'Add dice',
   });
 
   @override
@@ -123,23 +124,6 @@ class PageTitleCard extends StatelessWidget {
     ),
   );
 }
-}
-
-// Generic type for extra dice configuration
-class DiceConfig {
-  final int count;
-  final int sides;
-  
-  const DiceConfig({required this.count, required this.sides});
-}
-
-// Generic type for extra dice results
-class DiceResult {
-  final int sides;
-  final List<int> rolls;
-  final int total;
-  
-  const DiceResult({required this.sides, required this.rolls, required this.total});
 }
 
 class ExtraDiceSection extends StatelessWidget {

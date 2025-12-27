@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:alices_fateful_dice/widgets/ui_elements.dart' as ui_elements;
+import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
 import 'package:alices_fateful_dice/state/any_dice_state.dart';
 import 'package:provider/provider.dart';
+import 'dart:math' show min;
 
 class AnyDicePage extends StatelessWidget {
   const AnyDicePage({super.key});
@@ -19,7 +21,7 @@ class AnyDicePage extends StatelessWidget {
           padding: const EdgeInsets.all(16.0),
           child: ui_elements.PageTitleCard(
             icon: FontAwesomeIcons.dice,
-            title: 'Any Dice Roller',
+            title: 'Quick Roll',
           ),
         ),
         
@@ -32,10 +34,10 @@ class AnyDicePage extends StatelessWidget {
                 // Extra dice section
                 ui_elements.ExtraDiceSection(
                   diceConfigs: appState.extraDiceConfigs
-                      .map((c) => ui_elements.DiceConfig(count: c.count, sides: c.sides))
+                      .map((c) => dice.DiceConfig(count: c.count, sides: c.sides))
                       .toList(),
                   diceResults: appState.extraDiceResults
-                      .map((r) => ui_elements.DiceResult(sides: r.sides, rolls: r.rolls, total: r.total))
+                      .map((r) => dice.DiceResult(sides: r.sides, rolls: r.rolls, total: r.total))
                       .toList(),
                   onUpdateDie: (index, {count, sides}) => appState.updateExtraDie(index, count: count, sides: sides),
                   onRemoveDie: (index) => appState.removeExtraDie(index),
@@ -61,20 +63,17 @@ class AnyDicePage extends StatelessWidget {
                       padding: const EdgeInsets.all(24.0),
                       child: Column(
                         children: [
-                          const Text(
-                            'Total',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
+                          ListTile(
+                            title: Text(
+                              'Total: ${appState.totalResult}',
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+                              textAlign: TextAlign.center,
                             ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            '${appState.totalResult}',
-                            style: const TextStyle(
-                              fontSize: 48,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black87,
+                            subtitle: Text(
+                            appState.extraDiceResults
+                              .map((d) => '${d.rolls.length}d${d.sides} = ${d.total}')
+                              .join(', '),
+                            textAlign: TextAlign.center,
                             ),
                           ),
                         ],
@@ -93,28 +92,84 @@ class AnyDicePage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  ...appState.rollHistory.map((roll) => Card(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    child: ListTile(
-                      title: Text(
-                      'Total: ${roll.total}',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                      textAlign: TextAlign.center,
-                      ),
-                      subtitle: Text(
-                      roll.diceResults
-                        .map((d) => '${d.rolls.length}d${d.sides} = ${d.total}')
-                        .join(', '),
-                      textAlign: TextAlign.center,
-                      ),
-                    ),
-                  )),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      return _buildRollHistoryGrid(appState, constraints.maxWidth);
+                    },
+                  ),
                 ],
               ],
             ),
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildRollHistoryGrid(AnyDiceState appState, double maxWidth) {
+    // Responsive column layout
+    int columns;
+    int maxItems;
+    if (maxWidth >= 600) {
+      columns = 3;
+      maxItems = 9; // 3x3 grid
+    } else if (maxWidth >= 400) {
+      columns = 2;
+      maxItems = 10; // 5x2 grid
+    } else {
+      columns = 2;
+      maxItems = 10;
+    }
+
+    final rolls = appState.rollHistory.take(maxItems).toList();
+    final rows = <List>[];
+    for (int i = 0; i < rolls.length; i += columns) {
+      rows.add(rolls.sublist(i, min(i + columns, rolls.length)));
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: rows.asMap().entries.map((entry) {
+        final row = entry.value;
+        final isLastRow = entry.key == rows.length - 1;
+        return Padding(
+          padding: EdgeInsets.only(bottom: isLastRow ? 0 : 8),
+          child: Row(
+            children: row.map((roll) {
+              final diceBreakdown = roll.diceResults
+                  .map((d) => '${d.rolls.length}d${d.sides} = ${d.total}')
+                  .join(', ');
+              return Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                  child: Tooltip(
+                    message: diceBreakdown,
+                    child: Card(
+                      margin: EdgeInsets.zero,
+                      child: ListTile(
+                        dense: true,
+                        title: Text(
+                          'Total: ${roll.total}',
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                          textAlign: TextAlign.center,
+                        ),
+                        subtitle: Text(
+                          roll.diceResults
+                              .map((d) => '${d.rolls.length}d${d.sides} = ${d.total}')
+                              .join(', '),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 11),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        );
+      }).toList(),
     );
   }
 }

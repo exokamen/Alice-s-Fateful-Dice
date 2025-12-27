@@ -69,6 +69,11 @@ class AnyDiceState extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Recalculate the grand total from all dice results
+  void _updateTotalResult() {
+    totalResult = extraDiceResults.fold<int>(0, (sum, result) => sum + result.total);
+  }
+
   // Roll a single die at the given index
   void rollSingleDie(int index) {
     if (index < 0 || index >= extraDiceConfigs.length) return;
@@ -89,6 +94,9 @@ class AnyDiceState extends ChangeNotifier {
       }
       extraDiceResults.add(result);
     }
+
+    // Recalculate the grand total from all dice
+    _updateTotalResult();
 
     // Add to history as a single die roll
     rollHistory.insert(0, (total: total, diceResults: [result]));

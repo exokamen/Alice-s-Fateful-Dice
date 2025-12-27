@@ -162,6 +162,9 @@ class DnDGameState extends ChangeNotifier {
     for (var ability in RollAbilityChecksPage.abilityNames) ability: [],
   };
 
+  // Damage roll extra dice (separate from ability check extra dice)
+  var damageExtraDiceConfigs = <({int count, int sides})>[];
+
   // ========== Methods ==========
 
   void jailDie(D20Die die) {
@@ -260,6 +263,30 @@ class DnDGameState extends ChangeNotifier {
       if (index < extraDiceResults.length) {
         extraDiceResults.removeAt(index);
       }
+      notifyListeners();
+    }
+  }
+
+  // Damage-specific extra dice methods
+  void addDamageExtraDie() {
+    damageExtraDiceConfigs.add((count: 1, sides: 4));
+    notifyListeners();
+  }
+
+  void updateDamageExtraDie(int index, {int? count, int? sides}) {
+    if (index >= 0 && index < damageExtraDiceConfigs.length) {
+      final current = damageExtraDiceConfigs[index];
+      damageExtraDiceConfigs[index] = (
+        count: count ?? current.count,
+        sides: sides ?? current.sides,
+      );
+      notifyListeners();
+    }
+  }
+
+  void removeDamageExtraDie(int index) {
+    if (index >= 0 && index < damageExtraDiceConfigs.length) {
+      damageExtraDiceConfigs.removeAt(index);
       notifyListeners();
     }
   }

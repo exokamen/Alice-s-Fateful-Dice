@@ -134,6 +134,7 @@ class RollDnDDamage {
   final int sides; // the type of die rolled (e.g., 6 for d6, 8 for d8, etc.)
   final int count; // the number of dice rolled
   final List<int> diceRolls; // the individual dice rolls
+  final List<DiceResult> extraDiceResults; // extra dice results
 
   RollDnDDamage(
     this.total,
@@ -142,8 +143,28 @@ class RollDnDDamage {
     this.otherBonus,
     this.sides,
     this.count,
-    this.diceRolls,
-  );
+    this.diceRolls, {
+    this.extraDiceResults = const [],
+  });
+
+  int get extraDiceTotal => extraDiceResults.fold(0, (sum, r) => sum + r.total);
+}
+
+// Generic type for extra dice configuration
+class DiceConfig {
+  final int count;
+  final int sides;
+  
+  const DiceConfig({required this.count, required this.sides});
+}
+
+// Generic type for extra dice results
+class DiceResult {
+  final int sides;
+  final List<int> rolls;
+  final int total;
+  
+  const DiceResult({required this.sides, required this.rolls, required this.total});
 }
 
 class DiceHolderCard extends StatelessWidget {

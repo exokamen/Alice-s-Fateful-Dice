@@ -115,6 +115,32 @@ class CurrentDamageRoll extends StatelessWidget {
                                   ),
                                 ),
                               ),
+                              // Extra dice results
+                              if (currentDamageRoll.extraDiceResults.isNotEmpty) ...[
+                                Text(
+                                  ' + ',
+                                  style: TextStyle(
+                                    fontSize: mainFontSize,
+                                    fontWeight: FontWeight.bold,
+                                    color: textColor,
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(6),
+                                    color: chipColor,
+                                  ),
+                                  child: Text(
+                                    currentDamageRoll.extraDiceTotal.toString(),
+                                    style: TextStyle(
+                                      fontSize: mainFontSize,
+                                      fontWeight: FontWeight.bold,
+                                      color: textColor,
+                                    ),
+                                  ),
+                                ),
+                              ],
                               Text(
                                 ' = ',
                                 style: TextStyle(
@@ -266,6 +292,32 @@ class Last10DamageRolls extends StatelessWidget {
                                     ),
                                   ),
                                 ),
+                                // Extra dice results
+                                if (rollInfo.extraDiceResults.isNotEmpty) ...[
+                                  const Text(
+                                    ' + ',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: textColor,
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(6),
+                                      color: chipColor,
+                                    ),
+                                    child: Text(
+                                      rollInfo.extraDiceTotal.toString(),
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: textColor,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                                 const Text(
                                   ' = ',
                                   style: TextStyle(

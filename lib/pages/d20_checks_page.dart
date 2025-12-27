@@ -163,10 +163,10 @@ class D20ChecksPage extends StatelessWidget {
                 // Extra dice section (Add die button and configurable rows)
                 ui_elements.ExtraDiceSection(
                   diceConfigs: appState.extraDiceConfigs
-                      .map((c) => ui_elements.DiceConfig(count: c.count, sides: c.sides))
+                      .map((c) => dice.DiceConfig(count: c.count, sides: c.sides))
                       .toList(),
                   diceResults: appState.extraDiceResults
-                      .map((r) => ui_elements.DiceResult(sides: r.sides, rolls: r.rolls, total: r.total))
+                      .map((r) => dice.DiceResult(sides: r.sides, rolls: r.rolls, total: r.total))
                       .toList(),
                   onUpdateDie: (index, {count, sides}) => appState.updateExtraDie(index, count: count, sides: sides),
                   onRemoveDie: (index) => appState.removeExtraDie(index),

@@ -33,16 +33,6 @@ class RollDamagePageState extends State<RollDamagePage> {
     return Scaffold(
       body: Stack(
         children: [
-          // Background Rive animation with reduced opacity
-          // Positioned.fill(
-          //   child: Opacity(
-          //     opacity: 0.2, // Reduced from 0.5 for better readability
-          //     child: Image.asset(
-          //       'assets/crossed_swords.png',
-          //       fit: BoxFit.cover,
-          //     ),
-          //   ),
-          // ),
           // Main content
           SafeArea(
             child: SingleChildScrollView(
@@ -185,6 +175,33 @@ class RollDamagePageState extends State<RollDamagePage> {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 16),
+
+                  // Extra Dice Card
+                  Card(
+                    elevation: 4,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ui_elements.ExtraDiceSection(
+                            diceConfigs: appState.damageExtraDiceConfigs.map((config) => dice.DiceConfig(count: config.count, sides: config.sides)).toList(),
+                            diceResults: appState.currentDamageRoll?.extraDiceResults ?? [],
+                            onUpdateDie: (index, {count, sides}) {
+                              appState.updateDamageExtraDie(index, count: count, sides: sides);
+                            },
+                            onRemoveDie: (index) {
+                              appState.removeDamageExtraDie(index);
+                            },
+                            onAddDie: () {
+                              appState.addDamageExtraDie();
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 24),
 
                   // Roll Button
@@ -220,32 +237,34 @@ class RollDamagePageState extends State<RollDamagePage> {
     final otherMod = int.tryParse(_otherModController.text) ?? 0;
     final count = int.tryParse(_diceCountController.text) ?? 0;
 
+    // Roll main dice
     final rolls = List.generate(count, (_) => Random().nextInt(_sides) + 1);
     final diceRoll = rolls.fold(0, (a, b) => a + b).toInt();
-    final total = (abilityMod + otherMod + rolls.fold(0, (a, b) => a + b))
-        .toInt();
+    
+    // Roll extra dice and track results
+    final extraResults = <dice.DiceResult>[];
+    for (final config in appState.damageExtraDiceConfigs) {
+      final extraRolls = List.generate(config.count, (_) => Random().nextInt(config.sides) + 1);
+      final total = extraRolls.fold(0, (a, b) => a + b);
+      extraResults.add(dice.DiceResult(sides: config.sides, rolls: extraRolls, total: total));
+    }
+    final extraDiceTotal = extraResults.fold(0, (sum, r) => sum + r.total);
+    
+    // Calculate total including extra dice
+    final total = abilityMod + otherMod + diceRoll + extraDiceTotal;
 
-    appState.addDamageRoll(
-      dice.RollDnDDamage(
-        total,
-        diceRoll,
-        abilityMod,
-        otherMod,
-        _sides,
-        count,
-        rolls,
-      ),
+    final damageRoll = dice.RollDnDDamage(
+      total,
+      diceRoll,
+      abilityMod,
+      otherMod,
+      _sides,
+      count,
+      rolls,
+      extraDiceResults: extraResults,
     );
-    appState.setCurrentDamageRoll(
-      dice.RollDnDDamage(
-        total,
-        diceRoll,
-        abilityMod,
-        otherMod,
-        _sides,
-        count,
-        rolls,
-      ),
-    );
+
+    appState.addDamageRoll(damageRoll);
+    appState.setCurrentDamageRoll(damageRoll);
   }
 }
