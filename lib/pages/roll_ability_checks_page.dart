@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+
+import 'package:alices_fateful_dice/constants/enums.dart';
 import 'package:alices_fateful_dice/widgets/roll_skill_checks_widgets.dart';
 import 'package:alices_fateful_dice/state/dnd_state.dart';
-import 'package:provider/provider.dart';
-import 'package:flutter/services.dart';
 import 'package:alices_fateful_dice/widgets/ui_elements.dart' as ui_elements;
 
 class RollAbilityChecksPage extends StatelessWidget {
@@ -12,38 +14,14 @@ class RollAbilityChecksPage extends StatelessWidget {
   // A page that allows the user to fill in their D&D modifiers (e.g., strength, dexterity, etc.)
   // The user can then use these modifiers when rolling dice on the DnD page.
   const RollAbilityChecksPage({super.key});
-  static const List<String> abilityNames = [
-    "Strength",
-    "Athletics",
-    "Dexterity",
-    "Acrobatics",
-    "Sleight of Hand",
-    "Stealth",
-    "Intelligence",
-    "Arcana",
-    "History",
-    "Investigation",
-    "Nature",
-    "Religion",
-    "Wisdom",
-    "Animal Handling",
-    "Insight",
-    "Medicine",
-    "Perception",
-    "Survival",
-    "Charisma",
-    "Deception",
-    "Intimidation",
-    "Performance",
-    "Persuasion",
-  ];
-  static const List<String> boldAbilities = [
-    "Strength",
-    "Dexterity",
-    "Intelligence",
-    "Wisdom",
-    "Charisma",
-  ];
+  
+  /// All ability and skill names in display order (uses AbilityOrSkill enum)
+  static List<String> get abilityNames => 
+      AbilityOrSkill.displayOrder.map((a) => a.displayName).toList();
+  
+  /// Names that should be displayed in bold (the 6 core abilities)
+  static List<String> get boldAbilities =>
+      AbilityOrSkill.values.where((a) => a.isAbility).map((a) => a.displayName).toList();
 
   Widget buildModifiersTable(DnDGameState appState) {
     return ListView.builder(
@@ -169,17 +147,17 @@ class RollAbilityChecksPage extends StatelessWidget {
                     SizedBox(height: 12),
 
                     // Advantage/Disadvantage Dropdown
-                    DropdownButtonFormField<String>(
+                    DropdownButtonFormField<RollMode>(
                       initialValue: appState.rollModes[ability],
                       decoration: InputDecoration(
                         labelText: 'Roll Mode',
                         border: OutlineInputBorder(),
                       ),
-                      items: ['Normal', 'Advantage', 'Disadvantage']
+                      items: RollMode.values
                           .map(
                             (mode) => DropdownMenuItem(
                               value: mode,
-                              child: Text(mode),
+                              child: Text(mode.displayName),
                             ),
                           )
                           .toList(),

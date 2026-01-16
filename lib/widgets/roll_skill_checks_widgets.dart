@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:alices_fateful_dice/constants/enums.dart';
 import 'package:alices_fateful_dice/state/dnd_state.dart';
 import 'package:alices_fateful_dice/widgets/ui_elements.dart';
 //import 'package:rive/rive.dart';
@@ -48,7 +49,7 @@ class AbilityExtraDiceSection extends StatelessWidget {
   }
 }
 
-class AbilityExtraDiceRow extends StatelessWidget {
+class AbilityExtraDiceRow extends StatefulWidget {
   const AbilityExtraDiceRow({
     super.key,
     required this.appState,
@@ -65,6 +66,35 @@ class AbilityExtraDiceRow extends StatelessWidget {
   final int count;
   final int sides;
   final ({int sides, List<int> rolls, int total})? result;
+
+  @override
+  State<AbilityExtraDiceRow> createState() => _AbilityExtraDiceRowState();
+}
+
+class _AbilityExtraDiceRowState extends State<AbilityExtraDiceRow> {
+  late TextEditingController _countController;
+
+  @override
+  void initState() {
+    super.initState();
+    _countController = TextEditingController(text: widget.count.toString());
+  }
+
+  @override
+  void didUpdateWidget(AbilityExtraDiceRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Update controller text if count changed externally
+    if (oldWidget.count != widget.count && 
+        _countController.text != widget.count.toString()) {
+      _countController.text = widget.count.toString();
+    }
+  }
+
+  @override
+  void dispose() {
+    _countController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +115,7 @@ class AbilityExtraDiceRow extends StatelessWidget {
                 contentPadding: EdgeInsets.symmetric(vertical: 8, horizontal: 4),
                 border: OutlineInputBorder(),
               ),
-              controller: TextEditingController(text: count.toString()),
+              controller: _countController,
               inputFormatters: [
                 FilteringTextInputFormatter.digitsOnly,
                 LengthLimitingTextInputFormatter(2),
@@ -93,7 +123,7 @@ class AbilityExtraDiceRow extends StatelessWidget {
               onChanged: (value) {
                 final newCount = int.tryParse(value);
                 if (newCount != null && newCount > 0 && newCount <= 20) {
-                  appState.updateAbilityExtraDie(abilityName, index, count: newCount);
+                  widget.appState.updateAbilityExtraDie(widget.abilityName, widget.index, count: newCount);
                 }
               },
             ),
@@ -101,7 +131,7 @@ class AbilityExtraDiceRow extends StatelessWidget {
           const SizedBox(width: 8),
           // Die type dropdown
           DropdownButton<int>(
-            value: sides,
+            value: widget.sides,
             items: availableAbilityDieSides.map((s) {
               return DropdownMenuItem(
                 value: s,
@@ -110,7 +140,7 @@ class AbilityExtraDiceRow extends StatelessWidget {
             }).toList(),
             onChanged: (newSides) {
               if (newSides != null) {
-                appState.updateAbilityExtraDie(abilityName, index, sides: newSides);
+                widget.appState.updateAbilityExtraDie(widget.abilityName, widget.index, sides: newSides);
               }
             },
           ),
@@ -119,15 +149,15 @@ class AbilityExtraDiceRow extends StatelessWidget {
           SizedBox(
             width: 50,
             height: 50,
-            child: result != null
+            child: widget.result != null
                 ? Tooltip(
-                    message: result!.rolls.join(' + '),
+                    message: widget.result!.rolls.join(' + '),
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
                         // Die image
                         Image.asset(
-                          'assets/damage_dice/d${result!.sides}.png',
+                          'assets/damage_dice/d${widget.result!.sides}.png',
                           width: 50,
                           height: 50,
                           fit: BoxFit.contain,
@@ -139,7 +169,7 @@ class AbilityExtraDiceRow extends StatelessWidget {
                             children: [
                               // Black outline (stroke)
                               Text(
-                                '${result!.total}',
+                                '${widget.result!.total}',
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 20,
@@ -151,7 +181,7 @@ class AbilityExtraDiceRow extends StatelessWidget {
                               ),
                               // White fill
                               Text(
-                                '${result!.total}',
+                                '${widget.result!.total}',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 20,
@@ -171,7 +201,7 @@ class AbilityExtraDiceRow extends StatelessWidget {
                       Opacity(
                         opacity: 0.4,
                         child: Image.asset(
-                          'assets/damage_dice/d$sides.png',
+                          'assets/damage_dice/d${widget.sides}.png',
                           width: 50,
                           height: 50,
                           fit: BoxFit.contain,
@@ -193,7 +223,7 @@ class AbilityExtraDiceRow extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.close, size: 20),
             onPressed: () {
-              appState.removeAbilityExtraDie(abilityName, index);
+              widget.appState.removeAbilityExtraDie(widget.abilityName, widget.index);
             },
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
@@ -231,9 +261,9 @@ class SkillTableRow extends StatelessWidget {
   final TextEditingController controllerModifier;
   final TextEditingController controllerProficiency;
   final TextEditingController controllerOther;
-  final String rollMode;
-  final ValueChanged<String> onRollModeChanged;
-  final ({String mode, List<int?> rolls, List<int>? extraDiceTotals, int? extraDiceSum})? rollResult;
+  final RollMode rollMode;
+  final ValueChanged<RollMode> onRollModeChanged;
+  final ({RollMode mode, List<int?> rolls, List<int>? extraDiceTotals, int? extraDiceSum})? rollResult;
   final VoidCallback onRoll;
 
   const SkillTableRow({
@@ -266,7 +296,7 @@ class SkillTableRow extends StatelessWidget {
           child: SizedBox(
             width: 125,
             height: 32,
-            child: SegmentedButton<String>(
+            child: SegmentedButton<RollMode>(
               style: ButtonStyle(
                 backgroundColor: WidgetStateProperty.resolveWith<Color?>(
                   (states) {
@@ -286,22 +316,22 @@ class SkillTableRow extends StatelessWidget {
                 ),  
               ),   
               showSelectedIcon: false, // <-- disables the checkmark
-              segments: const [
+              segments: [
                 ButtonSegment(
-                    value: "Advantage",
+                    value: RollMode.advantage,
                     label: Icon(Icons.arrow_upward, size: 16),
                   ),
                   ButtonSegment(
-                    value: "Normal",
+                    value: RollMode.normal,
                     label: Text("•", style: TextStyle(fontSize: 16)),
                   ),
                   ButtonSegment(
-                    value: "Disadvantage",
+                    value: RollMode.disadvantage,
                     label: Icon(Icons.arrow_downward, size: 16),
                   ),
               ],
-              selected: <String>{rollMode},
-              onSelectionChanged: (Set<String> newSelection) {
+              selected: <RollMode>{rollMode},
+              onSelectionChanged: (Set<RollMode> newSelection) {
                 onRollModeChanged(newSelection.first);
               },
             ),
@@ -374,7 +404,7 @@ class TableTextField extends StatelessWidget {
 }
 
 class FinalResultDisplay extends StatelessWidget {
-  final ({String mode, List<int?> rolls, List<int>? extraDiceTotals, int? extraDiceSum})? rollResult;
+  final ({RollMode mode, List<int?> rolls, List<int>? extraDiceTotals, int? extraDiceSum})? rollResult;
   final int modifier;
   final int proficiency;
   final int other;
@@ -393,7 +423,7 @@ class FinalResultDisplay extends StatelessWidget {
   Widget build(BuildContext context) { 
     // Determine chosen roll based on mode
     int? chosen;
-    if (rollResult?.mode == "Advantage" || rollResult?.mode == "Disadvantage"){
+    if (rollResult?.mode == RollMode.advantage || rollResult?.mode == RollMode.disadvantage){
       // show both rolls and highlight the chosen one
       chosen = rollResult?.rolls[2];
     } else {
@@ -522,7 +552,7 @@ class FinalResultDisplay extends StatelessWidget {
 }
 
 class DieRollButton extends StatelessWidget {
-  final ({String mode, List<int?> rolls, List<int>? extraDiceTotals, int? extraDiceSum})? rollResult;
+  final ({RollMode mode, List<int?> rolls, List<int>? extraDiceTotals, int? extraDiceSum})? rollResult;
   final VoidCallback onRoll;
 
   const DieRollButton({
@@ -554,12 +584,12 @@ class DieRollButton extends StatelessWidget {
               fit: BoxFit.contain,
             ),
             Text(
-              (rollResult?.mode == "Advantage" || rollResult?.mode == "Disadvantage")
+              (rollResult?.mode == RollMode.advantage || rollResult?.mode == RollMode.disadvantage)
                   ? "${rollResult?.rolls[0]} | ${rollResult?.rolls[1]}"
                   : "${rollResult?.rolls.isNotEmpty == true ? rollResult!.rolls.last : 'Roll'}",
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: (rollResult?.mode == "Advantage" || rollResult?.mode == "Disadvantage")
+                fontSize: (rollResult?.mode == RollMode.advantage || rollResult?.mode == RollMode.disadvantage)
                     ? 14
                     : 18,
                 color: Colors.white,

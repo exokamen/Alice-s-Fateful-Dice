@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:alices_fateful_dice/constants/enums.dart';
 import 'package:alices_fateful_dice/state/coc_state.dart';
 import 'package:alices_fateful_dice/state/dnd_state.dart';
 import 'package:rive/rive.dart' as rive;
@@ -170,15 +171,15 @@ class DiceResult {
 class DiceHolderCard extends StatelessWidget {
   // A card that holds a die. The die can be any type of die (d4, d6, d8, d10, d12, d20).
   // The card should display the die
-  final String label; // <-- declare a field
+  final DiceHolderType holderType;
 
-  const DiceHolderCard({super.key, required this.label});
+  const DiceHolderCard({super.key, required this.holderType});
 
   @override
   Widget build(BuildContext context) {
     var appState = context.watch<DnDGameState>();
     var diceInHolder = <D20Die>[];
-    if (label == "Dice Jail") {
+    if (holderType == DiceHolderType.jail) {
       // Use diceJail instead of dicePool
       diceInHolder = appState.diceJail;
     } else {
@@ -194,7 +195,7 @@ class DiceHolderCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(label, style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(holderType.displayName, style: TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               Expanded(
                 child: SingleChildScrollView(
@@ -214,7 +215,7 @@ class DiceHolderCard extends StatelessWidget {
                                 4; // adjust size based on available space
                             return InkWell(
                               onTap: () {
-                                appState.onTapDieInHolder(die, label);
+                                appState.onTapDieInHolder(die, holderType);
                               },
                               child: SizedBox(
                                 width: diceSize,
@@ -243,15 +244,15 @@ class DiceHolderCard extends StatelessWidget {
 class DiceHolderCardD100 extends StatelessWidget {
   // A card that holds a die. The die can be any type of die (d4, d6, d8, d10, d12, d20).
   // The card should display the die
-  final String label; // <-- declare a field
+  final DiceHolderType holderType;
 
-  const DiceHolderCardD100({super.key, required this.label});
+  const DiceHolderCardD100({super.key, required this.holderType});
 
   @override
   Widget build(BuildContext context) {
     var appState = context.watch<CoCGameState>();
     var diceInHolder = <D100Die>[];
-    if (label == "Dice Jail") {
+    if (holderType == DiceHolderType.jail) {
       // Use diceJail instead of dicePool
       diceInHolder = appState.diceJailD100;
     } else {
@@ -267,7 +268,7 @@ class DiceHolderCardD100 extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(label, style: TextStyle(fontWeight: FontWeight.bold)),
+              Text(holderType.displayName, style: TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               Expanded(
                 child: SingleChildScrollView(
@@ -287,7 +288,7 @@ class DiceHolderCardD100 extends StatelessWidget {
                                 4; // adjust size based on available space
                             return InkWell(
                               onTap: () {
-                                appState.onTapDieInHolderD100(die, label);
+                                appState.onTapDieInHolderD100(die, holderType);
                               },
                               child: SizedBox(
                                 width: diceSize,

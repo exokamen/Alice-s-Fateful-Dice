@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
 import 'package:alices_fateful_dice/widgets/ui_elements.dart';
+import 'package:alices_fateful_dice/widgets/roll_history_grid.dart';
 import 'dart:math' as math;
 import 'package:alices_fateful_dice/state/dagger_state.dart';
 import 'package:alices_fateful_dice/widgets/ui_elements.dart' as ui_elements;
@@ -78,7 +79,7 @@ class DisplayD12HopeFear extends StatelessWidget {
                             constraints: BoxConstraints(
                               maxWidth: maxWidth * 0.95,
                             ),
-                            child: rollHistoryChips(appState, maxWidth),
+                            child: _buildRollHistoryGrid(appState, maxWidth),
                           ),
                         ),
                         // Statistics card in responsive wrap
@@ -174,11 +175,9 @@ class DisplayD12HopeFear extends StatelessWidget {
     );
   }
 
-  Widget rollHistoryChips(DaggerheartGameState appState, double maxWidth) {
-    // Responsive column layout based on screen width
-    // Wide (≥600px): 5 columns
-    // Medium (360-599px): 3 columns
-    // Mobile (<360px): 2 columns
+  /// Builds the roll history grid using the generic RollHistoryGrid widget.
+  Widget _buildRollHistoryGrid(DaggerheartGameState appState, double maxWidth) {
+    // Calculate approximate chip width to determine if full breakdown fits
     int columns;
     if (maxWidth >= 600) {
       columns = 5;
@@ -187,157 +186,114 @@ class DisplayD12HopeFear extends StatelessWidget {
     } else {
       columns = 2;
     }
-    
-    // Calculate approximate chip width to determine if full breakdown fits
     final approxChipWidth = maxWidth / columns;
-    
-    // Show full breakdown when chips are wide enough
-    // Otherwise show just total
     final showFullBreakdown = approxChipWidth > 120;
     
-    // Font sizes: 12 minimum for breakdown, 14 for totals
-    const breakdownFontSize = 12.0;
-    const totalFontSize = 14.0;
-
-    final rolls = appState.d12rollsHopeFear.reversed.take(10).toList() as List<dynamic>;
-    // Pad with nulls to always show 10 slots
-    while (rolls.length < 10) {
-      rolls.add(dice.RollInfoDaggerheart(null));
-    }
-    final rows = <List<dynamic>>[];
-    for (int i = 0; i < rolls.length; i += columns) {
-      rows.add(rolls.sublist(i, math.min(i + columns, rolls.length)));
-    }
-
-    // Hide the 10th chip if there are exactly 4 rows (3x3 + 1x1 layout)
-    if (rows.length == 4 && rows.last.length == 1) {
-      rows.removeLast();
-    }
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: rows.asMap().entries.map((entry) {
-        final row = entry.value;
-        final isLastRow = entry.key == rows.length - 1;
-        return Padding(
-          padding: EdgeInsets.only(bottom: isLastRow ? 0 : 12),
-          child: Row(
-            children: row.map((rollInfo) {
-              // Check for empty placeholder (rollHope is null means no roll data)
-              if (rollInfo.rollHope == null) {
-                return Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                    child: Chip(
-                      label: const SizedBox(
-                        height: 20,
-                        child: Center(child: Text('')),
-                      ),
-                      backgroundColor: Colors.grey[200],
+    return RollHistoryGrid<dice.RollInfoDaggerheart>(
+      rolls: appState.d12rollsHopeFear,
+      config: RollHistoryGridConfig(
+        wideBreakpoint: 600,
+        mediumBreakpoint: 360,
+        wideColumns: 5,
+        mediumColumns: 3,
+        narrowColumns: 2,
+      ),
+      emptyRollFactory: () => dice.RollInfoDaggerheart(null),
+      isEmptyRoll: (roll) => roll.rollHope == null,
+      chipColorBuilder: (roll) {
+        if (roll == null || roll.rollHope == null) return Colors.grey[200];
+        // Daggerheart: amber when Hope equals Fear (critical)
+        if (roll.rollHope == roll.rollFear) return Colors.amber[300];
+        return Colors.grey[200];
+      },
+      chipBuilder: (context, roll, index, chipWidth) {
+        if (roll == null || roll.rollHope == null) {
+          return const SizedBox(height: 20, child: Center(child: Text('')));
+        }
+        
+        final total = (roll.rollHope ?? 0) + (roll.rollFear ?? 0) + (roll.rollD6 ?? 0);
+        const breakdownFontSize = 12.0;
+        const totalFontSize = 14.0;
+        
+        return SizedBox(
+          height: 20,
+          child: Center(
+            child: showFullBreakdown
+                // Wide: show full breakdown (Hope + Fear + D6 = Total)
+                ? FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Hope die
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(6),
+                            color: roll.withHope == true
+                                ? const Color.fromARGB(255, 85, 172, 243)
+                                : Colors.transparent,
+                          ),
+                          child: Text(
+                            roll.rollHope?.toString() ?? '',
+                            style: TextStyle(
+                              fontSize: breakdownFontSize,
+                              fontWeight: roll.chosen == roll.rollHope ? FontWeight.bold : FontWeight.normal,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          roll.rollHope == null ? '' : ' + ',
+                          style: const TextStyle(color: Colors.black54, fontSize: breakdownFontSize),
+                        ),
+                        // Fear die
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(6),
+                            color: roll.withHope == false ? Colors.red[300] : Colors.transparent,
+                          ),
+                          child: Text(
+                            roll.rollFear?.toString() ?? '',
+                            style: TextStyle(
+                              fontSize: breakdownFontSize,
+                              fontWeight: roll.chosen == roll.rollFear ? FontWeight.bold : FontWeight.normal,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ),
+                        // D6 bonus/penalty
+                        if ((roll.rollD6 ?? 0) != 0)
+                          Text(
+                            (roll.rollD6 ?? 0) > 0 ? ' + ${roll.rollD6}' : ' - ${-(roll.rollD6 ?? 0)}',
+                            style: const TextStyle(color: Colors.black54, fontSize: breakdownFontSize),
+                          ),
+                        // Total
+                        if (roll.rollHope != null && roll.rollFear != null)
+                          Text(
+                            ' = $total',
+                            style: const TextStyle(
+                              color: Colors.black87,
+                              fontSize: breakdownFontSize,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                      ],
+                    ),
+                  )
+                // Narrow: show only total
+                : Text(
+                    '$total',
+                    style: const TextStyle(
+                      color: Colors.black87,
+                      fontSize: totalFontSize,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
-                );
-              }
-              
-              final total = (rollInfo.rollHope ?? 0) + (rollInfo.rollFear ?? 0) + (rollInfo.rollD6 ?? 0);
-              
-              return Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                  child: Chip(
-                    label: SizedBox(
-                      height: 20,
-                      child: Center(
-                        child: showFullBreakdown
-                            // Wide: show full breakdown
-                            ? FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 2),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(6),
-                                        color: rollInfo.withHope == true
-                                            ? const Color.fromARGB(255, 85, 172, 243)
-                                            : Colors.transparent,
-                                      ),
-                                      child: Text(
-                                        rollInfo.rollHope?.toString() ?? '',
-                                        style: TextStyle(
-                                          fontSize: breakdownFontSize,
-                                          fontWeight: rollInfo.chosen == rollInfo.rollHope
-                                              ? FontWeight.bold
-                                              : FontWeight.normal,
-                                          color: Colors.black,
-                                        ),
-                                      ),
-                                    ),
-                                    Text(
-                                      rollInfo.rollHope == null ? '' : ' + ',
-                                      style: TextStyle(color: Colors.black54, fontSize: breakdownFontSize),
-                                    ),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 2),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(6),
-                                        color: rollInfo.withHope == false
-                                            ? Colors.red[300]
-                                            : Colors.transparent,
-                                      ),
-                                      child: Text(
-                                        rollInfo.rollFear?.toString() ?? '',
-                                        style: TextStyle(
-                                          fontSize: breakdownFontSize,
-                                          fontWeight: rollInfo.chosen == rollInfo.rollFear
-                                              ? FontWeight.bold
-                                              : FontWeight.normal,
-                                          color: Colors.black,
-                                        ),
-                                      ),
-                                    ),
-                                    if ((rollInfo.rollD6 ?? 0) != 0)
-                                      Text(
-                                        (rollInfo.rollD6 ?? 0) > 0
-                                            ? ' + ${rollInfo.rollD6}'
-                                            : ' - ${-(rollInfo.rollD6 ?? 0)}',
-                                        style: TextStyle(color: Colors.black54, fontSize: breakdownFontSize),
-                                      ),
-                                    // Add total display
-                                    if (rollInfo.rollHope != null && rollInfo.rollFear != null)
-                                      Text(
-                                        ' = $total',
-                                        style: TextStyle(
-                                          color: Colors.black87,
-                                          fontSize: breakdownFontSize,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              )
-                            // Narrow: show only total, centered
-                            : Text(
-                                '$total',
-                                style: TextStyle(
-                                  color: Colors.black87,
-                                  fontSize: totalFontSize,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                      ),
-                    ),
-                    backgroundColor: rollInfo.rollHope == rollInfo.rollFear && rollInfo.rollHope != null
-                        ? Colors.amber[300]
-                        : Colors.grey[200],
-                  ),
-                ),
-              );
-            }).toList(),
           ),
         );
-      }).toList(),
+      },
     );
   }
 }

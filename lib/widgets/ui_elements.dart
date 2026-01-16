@@ -175,7 +175,7 @@ class ExtraDiceSection extends StatelessWidget {
   }
 }
 
-class ExtraDiceRow extends StatelessWidget {
+class ExtraDiceRow extends StatefulWidget {
   final int index;
   final int count;
   final int sides;
@@ -198,6 +198,35 @@ class ExtraDiceRow extends StatelessWidget {
   });
 
   @override
+  State<ExtraDiceRow> createState() => _ExtraDiceRowState();
+}
+
+class _ExtraDiceRowState extends State<ExtraDiceRow> {
+  late TextEditingController _countController;
+
+  @override
+  void initState() {
+    super.initState();
+    _countController = TextEditingController(text: widget.count.toString());
+  }
+
+  @override
+  void didUpdateWidget(ExtraDiceRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Update controller text if count changed externally
+    if (oldWidget.count != widget.count && 
+        _countController.text != widget.count.toString()) {
+      _countController.text = widget.count.toString();
+    }
+  }
+
+  @override
+  void dispose() {
+    _countController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4.0),
@@ -216,7 +245,7 @@ class ExtraDiceRow extends StatelessWidget {
                 contentPadding: EdgeInsets.symmetric(vertical: 8, horizontal: 4),
                 border: OutlineInputBorder(),
               ),
-              controller: TextEditingController(text: count.toString()),
+              controller: _countController,
               inputFormatters: [
                 FilteringTextInputFormatter.digitsOnly,
                 LengthLimitingTextInputFormatter(2),
@@ -224,7 +253,7 @@ class ExtraDiceRow extends StatelessWidget {
               onChanged: (value) {
                 final newCount = int.tryParse(value);
                 if (newCount != null && newCount > 0 && newCount <= 20) {
-                  onUpdateDie(index, count: newCount);
+                  widget.onUpdateDie(widget.index, count: newCount);
                 }
               },
             ),
@@ -232,8 +261,8 @@ class ExtraDiceRow extends StatelessWidget {
           const SizedBox(width: 8),
           // Die type dropdown
           DropdownButton<int>(
-            value: sides,
-            items: availableDieSides.map((s) {
+            value: widget.sides,
+            items: widget.availableDieSides.map((s) {
               return DropdownMenuItem(
                 value: s,
                 child: Text('d$s'),
@@ -241,7 +270,7 @@ class ExtraDiceRow extends StatelessWidget {
             }).toList(),
             onChanged: (newSides) {
               if (newSides != null) {
-                onUpdateDie(index, sides: newSides);
+                widget.onUpdateDie(widget.index, sides: newSides);
               }
             },
           ),
@@ -250,15 +279,15 @@ class ExtraDiceRow extends StatelessWidget {
           SizedBox(
             width: 50,
             height: 50,
-            child: result != null
+            child: widget.result != null
                 ? Tooltip(
-                    message: result!.rolls.join(' + '),
+                    message: widget.result!.rolls.join(' + '),
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
                         // Die image
                         Image.asset(
-                          'assets/damage_dice/d${result!.sides}.png',
+                          'assets/damage_dice/d${widget.result!.sides}.png',
                           width: 50,
                           height: 50,
                           fit: BoxFit.contain,
@@ -270,7 +299,7 @@ class ExtraDiceRow extends StatelessWidget {
                             children: [
                               // Black outline (stroke)
                               Text(
-                                '${result!.total}',
+                                '${widget.result!.total}',
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 20,
@@ -282,7 +311,7 @@ class ExtraDiceRow extends StatelessWidget {
                               ),
                               // White fill
                               Text(
-                                '${result!.total}',
+                                '${widget.result!.total}',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 20,
@@ -302,7 +331,7 @@ class ExtraDiceRow extends StatelessWidget {
                       Opacity(
                         opacity: 0.4,
                         child: Image.asset(
-                          'assets/damage_dice/d$sides.png',
+                          'assets/damage_dice/d${widget.sides}.png',
                           width: 50,
                           height: 50,
                           fit: BoxFit.contain,
@@ -321,11 +350,11 @@ class ExtraDiceRow extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           // Roll button
-            if (onRollDie != null)
+            if (widget.onRollDie != null)
             SizedBox(
               height: 32,
               child: FilledButton(
-              onPressed: () => onRollDie!(index),
+              onPressed: () => widget.onRollDie!(widget.index),
               style: FilledButton.styleFrom(
                 backgroundColor: Colors.grey[100],
                 foregroundColor: Colors.black,
@@ -341,7 +370,7 @@ class ExtraDiceRow extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.close, size: 20),
             onPressed: () {
-              onRemoveDie(index);
+              widget.onRemoveDie(widget.index);
             },
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),

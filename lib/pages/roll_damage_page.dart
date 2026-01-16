@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'dart:math';
+import 'package:alices_fateful_dice/constants/enums.dart';
 import 'package:alices_fateful_dice/state/dnd_state.dart';
 import 'package:alices_fateful_dice/widgets/roll_damage_displays.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
@@ -21,8 +22,15 @@ class RollDamagePageState extends State<RollDamagePage> {
   final _otherModController = TextEditingController(text: "0");
   final _diceCountController = TextEditingController(text: "1");
 
-  int _sides = 6;
-  final diceOptions = [4, 6, 8, 10, 12, 20, 100];
+  DieType _selectedDie = DieType.d6;
+
+  @override
+  void dispose() {
+    _abilityModController.dispose();
+    _otherModController.dispose();
+    _diceCountController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -81,23 +89,23 @@ class RollDamagePageState extends State<RollDamagePage> {
                               const SizedBox(width: 12),
                               Expanded(
                                 flex: 2,
-                                child: DropdownButtonFormField<int>(
-                                  initialValue: _sides,
+                                child: DropdownButtonFormField<DieType>(
+                                  value: _selectedDie,
                                   decoration: const InputDecoration(
                                     labelText: 'Die Type',
                                     border: OutlineInputBorder(),
                                     isDense: true,
                                   ),
-                                  items: diceOptions
+                                  items: damageDiceOptions
                                       .map(
-                                        (sides) => DropdownMenuItem(
-                                          value: sides,
-                                          child: Text("d$sides"),
+                                        (die) => DropdownMenuItem(
+                                          value: die,
+                                          child: Text(die.displayName),
                                         ),
                                       )
                                       .toList(),
                                   onChanged: (val) =>
-                                      setState(() => _sides = val!),
+                                      setState(() => _selectedDie = val!),
                                 ),
                               ),
                             ],
@@ -207,7 +215,7 @@ class RollDamagePageState extends State<RollDamagePage> {
                   // Roll Button
                   DamageRollButton(
                     onPressed: _rollDamage,
-                    selectedDieType: _sides,
+                    selectedDieType: _selectedDie.sides,
                     lastDiceRoll:
                         appState.currentDamageRoll?.diceRolls.isNotEmpty == true
                         ? appState.currentDamageRoll!.diceRolls.fold<int>(
@@ -238,7 +246,7 @@ class RollDamagePageState extends State<RollDamagePage> {
     final count = int.tryParse(_diceCountController.text) ?? 0;
 
     // Roll main dice
-    final rolls = List.generate(count, (_) => Random().nextInt(_sides) + 1);
+    final rolls = List.generate(count, (_) => Random().nextInt(_selectedDie.sides) + 1);
     final diceRoll = rolls.fold(0, (a, b) => a + b).toInt();
     
     // Roll extra dice and track results
@@ -258,7 +266,7 @@ class RollDamagePageState extends State<RollDamagePage> {
       diceRoll,
       abilityMod,
       otherMod,
-      _sides,
+      _selectedDie.sides,
       count,
       rolls,
       extraDiceResults: extraResults,

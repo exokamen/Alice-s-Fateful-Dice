@@ -1,8 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:alices_fateful_dice/state/coc_state.dart';
 import 'dart:math';
+
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
+import 'package:alices_fateful_dice/constants/enums.dart';
+import 'package:alices_fateful_dice/state/coc_state.dart';
+import 'package:alices_fateful_dice/widgets/roll_history_grid.dart';
 
 import 'package:alices_fateful_dice/widgets/big_d100_roll.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
@@ -188,7 +192,7 @@ class CthulhuPage extends StatelessWidget {
                             constraints: BoxConstraints(
                               maxWidth: maxWidth * 0.95,
                             ),
-                            child: rollHistoryChips(appState, maxWidth),
+                            child: _buildRollHistoryGrid(appState),
                           ),
                         ),
                         // Dice Pool, Dice Jail and Stats cards in responsive layout
@@ -205,7 +209,7 @@ class CthulhuPage extends StatelessWidget {
                                   minWidth: 120,
                                 ),
                                 child: dice.DiceHolderCardD100(
-                                  label: "Dice Pool",
+                                  holderType: DiceHolderType.pool,
                                 ),
                               ),
                               ConstrainedBox(
@@ -214,7 +218,7 @@ class CthulhuPage extends StatelessWidget {
                                   minWidth: 120,
                                 ),
                                 child: dice.DiceHolderCardD100(
-                                  label: "Dice Jail",
+                                  holderType: DiceHolderType.jail,
                                 ),
                               ),
                               ConstrainedBox(
@@ -243,168 +247,69 @@ class CthulhuPage extends StatelessWidget {
     );
   }
 
-  Widget rollHistoryChips(CoCGameState appState, double maxWidth) {
-    // Responsive column layout based on screen width
-    // Wide (≥600px): 5 chips × 2 rows
-    // Medium (340-599px): 3 chips × 3 rows
-    // Mobile (<340px): 2 chips × 5 rows
-    int columns;
-    if (maxWidth >= 600) {
-      columns = 5; // Wide screen: 5 columns
-    } else if (maxWidth >= 340) {
-      columns = 3; // Medium screen: 3 columns
-    } else {
-      columns = 2; // Mobile: 2 columns
-    }
-
-    final rolls = appState.d100rolls.reversed.take(10).toList() as List<dynamic>;
-    // Pad with nulls to always show 10 slots
-    while (rolls.length < 10) {
-      rolls.add(dice.RollInfo(null, null));
-    }
-    final rows = <List<dynamic>>[];
-    for (int i = 0; i < rolls.length; i += columns) {
-      rows.add(rolls.sublist(i, min(i + columns, rolls.length)));
-    }
-
-    // Hide the 10th chip if there are exactly 4 rows (3x3 + 1x1 layout)
-    if (rows.length == 4 && rows.last.length == 1) {
-      rows.removeLast();
-    }
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: rows.asMap().entries.map((entry) {
-        final row = entry.value;
-        final isLastRow = entry.key == rows.length - 1;
-        return Padding(
-          padding: EdgeInsets.only(bottom: isLastRow ? 0 : 12),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: row.map((rollInfo) {
-              if (rollInfo == null) {
-                return Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                    child: Chip(
-                      label: const SizedBox(
-                        height: 20,
-                        child: Center(child: Text('')),
-                      ),
-                      backgroundColor: Colors.grey[200],
-                    ),
+  /// Builds the roll history grid using the generic RollHistoryGrid widget.
+  Widget _buildRollHistoryGrid(CoCGameState appState) {
+    return RollHistoryGrid<dice.RollInfo>(
+      rolls: appState.d100rolls,
+      emptyRollFactory: () => dice.RollInfo(null, null),
+      isEmptyRoll: (roll) => roll.value == null,
+      chipColorBuilder: (roll) {
+        if (roll == null) return Colors.grey[200];
+        // D100: 1 is critical success (amber), 100 is critical failure (pink)
+        if (roll.value == 1) return Colors.amber[300];
+        if (roll.value == 100) return Colors.pink[200];
+        return Colors.grey[200];
+      },
+      chipBuilder: (context, roll, index, maxWidth) {
+        if (roll == null) {
+          return const SizedBox(height: 20, child: Center(child: Text('')));
+        }
+        
+        // Use smaller font if any roll is 100
+        final hasHundred = roll.advantage == null
+            ? roll.value == 100
+            : (roll.roll1 == 100 || roll.roll2 == 100);
+        final fontSize = hasHundred ? 12.0 : 14.0;
+        
+        return SizedBox(
+          height: 20,
+          child: Center(
+            child: roll.advantage == null
+                ? Text(
+                    roll.value?.toString() ?? '',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: fontSize),
+                  )
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _buildRollBox(roll.roll1, roll.roll1 == roll.chosen, roll.advantage, fontSize),
+                      Text(' | ', style: TextStyle(color: Colors.black54, fontSize: fontSize)),
+                      _buildRollBox(roll.roll2, roll.roll2 == roll.chosen, roll.advantage, fontSize),
+                    ],
                   ),
-                );
-              }
-              return Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                  child: Chip(
-                    label: SizedBox(
-                      height: 20,
-                      child: Center(
-                        child: Builder(
-                          builder: (context) {
-                            // Use font size 10 only if at least one roll is 100
-                            final hasHundred = rollInfo.advantage == null
-                                ? rollInfo.value == 100
-                                : (rollInfo.roll1 == 100 || rollInfo.roll2 == 100);
-                            final fontSize = hasHundred ? 12.0 : 14.0;
-                            
-                            return rollInfo.advantage == null
-                                ? Text(
-                                    rollInfo.value?.toString() ?? '',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: fontSize,
-                                    ),
-                                  )
-                                : Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 2,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(6),
-                                          color: rollInfo.chosen == rollInfo.roll1
-                                              ? (rollInfo.advantage == true
-                                                    ? Colors.green[300]
-                                                    : Colors.red[300])
-                                              : const Color.fromARGB(
-                                                  0,
-                                                  224,
-                                                  224,
-                                                  224,
-                                                ),
-                                        ),
-                                        child: Text(
-                                          rollInfo.roll1.toString(),
-                                          style: TextStyle(
-                                            fontSize: fontSize,
-                                            fontWeight:
-                                                rollInfo.chosen == rollInfo.roll1
-                                                ? FontWeight.bold
-                                                : FontWeight.normal,
-                                            color: Colors.black,
-                                          ),
-                                        ),
-                                      ),
-                                      Text(
-                                        ' | ',
-                                        style: TextStyle(color: Colors.black54, fontSize: fontSize),
-                                      ),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 2,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(6),
-                                          color: rollInfo.chosen == rollInfo.roll2
-                                              ? (rollInfo.advantage == true
-                                                    ? Colors.green[300]
-                                                    : Colors.red[300])
-                                              : const Color.fromARGB(
-                                                  0,
-                                                  224,
-                                                  224,
-                                                  224,
-                                                ),
-                                        ),
-                                        child: Text(
-                                          rollInfo.roll2.toString(),
-                                          style: TextStyle(
-                                            fontSize: fontSize,
-                                            fontWeight:
-                                                rollInfo.chosen == rollInfo.roll2
-                                                ? FontWeight.bold
-                                                : FontWeight.normal,
-                                            color: Colors.black,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  );
-                          },
-                        ),
-                      ),
-                    ),
-                    backgroundColor: rollInfo.value == 1
-                        ? Colors
-                              .amber[300] //const Color.fromARGB(255, 8, 180, 94)
-                        : rollInfo.value == 100
-                        ? Colors
-                              .pink[200] //const Color.fromARGB(255, 230, 152, 152)
-                        : Colors.grey[200],
-                  ),
-                ),
-              );
-            }
-            ).toList(),
           ),
         );
-      }).toList(),
+      },
+    );
+  }
+  
+  Widget _buildRollBox(int? rollValue, bool isChosen, bool? advantage, double fontSize) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(6),
+        color: isChosen
+            ? (advantage == true ? Colors.green[300] : Colors.red[300])
+            : Colors.transparent,
+      ),
+      child: Text(
+        rollValue?.toString() ?? '',
+        style: TextStyle(
+          fontWeight: isChosen ? FontWeight.bold : FontWeight.normal,
+          color: Colors.black,
+          fontSize: fontSize,
+        ),
+      ),
     );
   }
 }

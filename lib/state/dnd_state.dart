@@ -1,7 +1,14 @@
+import 'package:alices_fateful_dice/constants/enums.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart';
-import 'package:alices_fateful_dice/pages/roll_ability_checks_page.dart';
 import 'package:flutter/material.dart';
 import 'dart:math';
+
+/// Helper to generate a map with all ability/skill names as keys
+Map<String, T> _createAbilityMap<T>(T Function() valueFactory) {
+  return {
+    for (var item in AbilityOrSkill.displayOrder) item.displayName: valueFactory(),
+  };
+}
 
 
 class DnDGameState extends ChangeNotifier {
@@ -43,123 +50,36 @@ class DnDGameState extends ChangeNotifier {
   RollDnDDamage? currentDamageRoll;
 
   // DnD skill checks specific
-  // Map of skill name to whether it is checked for advantage. The mode here is a record, not a setting. 
-  final Map<String, ({List<int?> rolls, String mode, List<int>? extraDiceTotals, int? extraDiceSum})?> abilityRollResults = {
-    "Strength": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),    
-    "Dexterity": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
-    "Constitution": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
-    "Intelligence": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
-    "Wisdom": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
-    "Charisma": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
-    "Acrobatics": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
-    "Animal Handling": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
-    "Arcana": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
-    "Athletics": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
-    "Deception": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
-    "History": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
-    "Insight": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
-    "Intimidation": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
-    "Investigation": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
-    "Medicine": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
-    "Nature": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
-    "Perception": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
-    "Performance": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
-    "Persuasion": (rolls: <int?>[], mode: "Normal", extraDiceTotals: null, extraDiceSum: null),
+  // Map of skill name to roll results. The mode here is a record, not a setting. 
+  final Map<String, ({List<int?> rolls, RollMode mode, List<int>? extraDiceTotals, int? extraDiceSum})?> abilityRollResults = {
+    for (var item in AbilityOrSkill.displayOrder)
+      item.displayName: (rolls: <int?>[], mode: RollMode.normal, extraDiceTotals: null, extraDiceSum: null),
   };
 
   // Use a Map to store ability proficiency state for each ability
-  final Map<String, TextEditingController> abilityProficiency = {
-    "Strength": TextEditingController(),
-    "Athletics": TextEditingController(),
-    "Dexterity": TextEditingController(),
-    "Acrobatics": TextEditingController(),
-    "Sleight of Hand": TextEditingController(),
-    "Stealth": TextEditingController(),
-    "Intelligence": TextEditingController(),
-    "Arcana": TextEditingController(),
-    "History": TextEditingController(),
-    "Investigation": TextEditingController(),
-    "Nature": TextEditingController(),
-    "Religion": TextEditingController(),
-    "Wisdom": TextEditingController(),
-    "Animal Handling": TextEditingController(),
-    "Insight": TextEditingController(),
-    "Medicine": TextEditingController(),
-    "Perception": TextEditingController(),
-    "Survival": TextEditingController(),
-    "Charisma": TextEditingController(),
-    "Deception": TextEditingController(),
-    "Intimidation": TextEditingController(),
-    "Performance": TextEditingController(),
-    "Persuasion": TextEditingController(),
-  };
+  final Map<String, TextEditingController> abilityProficiency = 
+      _createAbilityMap(() => TextEditingController());
 
   // Also store controllers/values for each skill
-  final Map<String, TextEditingController> abilityControllers = {
-    "Strength": TextEditingController(),
-    "Athletics": TextEditingController(),
-    "Dexterity": TextEditingController(),
-    "Acrobatics": TextEditingController(),
-    "Sleight of Hand": TextEditingController(),
-    "Stealth": TextEditingController(),
-    "Intelligence": TextEditingController(),
-    "Arcana": TextEditingController(),
-    "History": TextEditingController(),
-    "Investigation": TextEditingController(),
-    "Nature": TextEditingController(),
-    "Religion": TextEditingController(),
-    "Wisdom": TextEditingController(),
-    "Animal Handling": TextEditingController(),
-    "Insight": TextEditingController(),
-    "Medicine": TextEditingController(),
-    "Perception": TextEditingController(),
-    "Survival": TextEditingController(),
-    "Charisma": TextEditingController(),
-    "Deception": TextEditingController(),
-    "Intimidation": TextEditingController(),
-    "Performance": TextEditingController(),
-    "Persuasion": TextEditingController(),
-  };
+  final Map<String, TextEditingController> abilityControllers = 
+      _createAbilityMap(() => TextEditingController());
 
   // Also store other bonuses for each ability
-  final Map<String, TextEditingController> otherBonusControllers = {
-    "Strength": TextEditingController(),
-    "Athletics": TextEditingController(),
-    "Dexterity": TextEditingController(),
-    "Acrobatics": TextEditingController(),
-    "Sleight of Hand": TextEditingController(),
-    "Stealth": TextEditingController(),
-    "Intelligence": TextEditingController(),
-    "Arcana": TextEditingController(),
-    "History": TextEditingController(),
-    "Investigation": TextEditingController(),
-    "Nature": TextEditingController(),
-    "Religion": TextEditingController(),
-    "Wisdom": TextEditingController(),
-    "Animal Handling": TextEditingController(),
-    "Insight": TextEditingController(),
-    "Medicine": TextEditingController(),
-    "Perception": TextEditingController(),
-    "Survival": TextEditingController(),
-    "Charisma": TextEditingController(),
-    "Deception": TextEditingController(),
-    "Intimidation": TextEditingController(),
-    "Performance": TextEditingController(),
-    "Persuasion": TextEditingController(),
-  };
+  final Map<String, TextEditingController> otherBonusControllers = 
+      _createAbilityMap(() => TextEditingController());
 
   // advantage/disadvantage/normal mode for each ability check
-  final Map<String, String> rollModes = {
-    for (var ability in RollAbilityChecksPage.abilityNames) ability: "Normal",
+  final Map<String, RollMode> rollModes = {
+    for (var item in AbilityOrSkill.displayOrder) item.displayName: RollMode.normal,
   };
 
   // Extra dice per ability check: ability name -> list of {count, sides} pairs
   final Map<String, List<({int count, int sides})>> abilityExtraDiceConfigs = {
-    for (var ability in RollAbilityChecksPage.abilityNames) ability: [],
+    for (var item in AbilityOrSkill.displayOrder) item.displayName: [],
   };
   // Results from the last roll of extra dice per ability
   final Map<String, List<({int sides, List<int> rolls, int total})>> abilityExtraDiceResults = {
-    for (var ability in RollAbilityChecksPage.abilityNames) ability: [],
+    for (var item in AbilityOrSkill.displayOrder) item.displayName: [],
   };
 
   // Damage roll extra dice (separate from ability check extra dice)
@@ -178,8 +98,8 @@ class DnDGameState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void onTapDieInHolder(D20Die die, String holderLabel) {
-    if (holderLabel == "Dice Jail") {
+  void onTapDieInHolder(D20Die die, DiceHolderType holderType) {
+    if (holderType == DiceHolderType.jail) {
       // Move die from jail to pool
       diceJail.remove(die);
       dicePool.add(die);
@@ -304,37 +224,37 @@ class DnDGameState extends ChangeNotifier {
     }
   }
 
-  void rollAbilityCheck(String abilityName, String mode) { 
+  void rollAbilityCheck(String abilityName, RollMode mode) { 
     // Roll extra dice first
     final extraResults = _rollAbilityExtraDice(abilityName);
     final extraTotals = extraResults.map((r) => r.total).toList();
     final extraSum = extraTotals.isEmpty ? null : extraTotals.fold(0, (a, b) => a + b);
     
     // Remembers both rolls and the mode.  
-    if (mode == "Advantage") {
+    if (mode == RollMode.advantage) {
       var roll1 = D20Die().roll();
       var roll2 = D20Die().roll();
       var chosen = max(roll1, roll2);
       abilityRollResults[abilityName] = (
           rolls: <int?>[roll1, roll2, chosen],
-          mode: "Advantage",
+          mode: RollMode.advantage,
           extraDiceTotals: extraTotals.isEmpty ? null : extraTotals,
           extraDiceSum: extraSum,
       );
-    } else if (mode == "Disadvantage") {
+    } else if (mode == RollMode.disadvantage) {
       var roll1 = D20Die().roll();
       var roll2 = D20Die().roll();
       var chosen = min(roll1, roll2);
       abilityRollResults[abilityName] = (
           rolls: <int?>[roll1, roll2, chosen],
-          mode: "Disadvantage",
+          mode: RollMode.disadvantage,
           extraDiceTotals: extraTotals.isEmpty ? null : extraTotals,
           extraDiceSum: extraSum,
       );    
     } else { // Normal
       abilityRollResults[abilityName] = (
           rolls: <int> [D20Die().roll()],
-          mode: "Normal",
+          mode: RollMode.normal,
           extraDiceTotals: extraTotals.isEmpty ? null : extraTotals,
           extraDiceSum: extraSum,
       );
@@ -342,7 +262,7 @@ class DnDGameState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void updateAbilityCheckRollMode(String abilityName, String mode) {
+  void updateAbilityCheckRollMode(String abilityName, RollMode mode) {
     rollModes[abilityName] = mode;
     notifyListeners();
   }
@@ -406,4 +326,18 @@ class DnDGameState extends ChangeNotifier {
     notifyListeners();
   }
 
+  @override
+  void dispose() {
+    // Dispose all TextEditingControllers to prevent memory leaks
+    for (final controller in abilityProficiency.values) {
+      controller.dispose();
+    }
+    for (final controller in abilityControllers.values) {
+      controller.dispose();
+    }
+    for (final controller in otherBonusControllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
 }

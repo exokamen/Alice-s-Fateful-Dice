@@ -1,3 +1,4 @@
+import 'package:alices_fateful_dice/constants/enums.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart';
 import 'package:flutter/material.dart';
 import 'dart:math';
@@ -76,8 +77,8 @@ class CoCGameState extends ChangeNotifier {
     notifyListeners();
   }
   
-  void onTapDieInHolderD100(D100Die die, String holderLabel) {
-    if (holderLabel == "Dice Jail") {
+  void onTapDieInHolderD100(D100Die die, DiceHolderType holderType) {
+    if (holderType == DiceHolderType.jail) {
       // Move die from jail to pool
       diceJailD100.remove(die);
       dicePoolD100.add(die);
