@@ -5,6 +5,7 @@ import 'package:alices_fateful_dice/state/coc_state.dart';
 import 'package:alices_fateful_dice/state/dnd_state.dart';
 import 'package:rive/rive.dart' as rive;
 import 'package:provider/provider.dart';
+import 'package:alices_fateful_dice/widgets/rive_simple_asset.dart';
 
 class Die<T> {
   // A generic die class that can represent a die with any type of face (e.g., int, String, etc.)
@@ -220,9 +221,9 @@ class DiceHolderCard extends StatelessWidget {
                               child: SizedBox(
                                 width: diceSize,
                                 height: diceSize,
-                                child: rive.RiveAnimation.asset(
-                                  die.rivAsset,
-                                  fit: BoxFit.cover,
+                                child: RiveSimpleAsset(
+                                  assetPath: die.rivAsset,
+                                  fit: rive.Fit.cover,
                                 ),
                               ),
                             );

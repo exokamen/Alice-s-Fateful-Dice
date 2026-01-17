@@ -27,12 +27,26 @@ This document tracks the progress of code quality improvements for Alice's Fatef
   - [x] `lib/pages/roll_ability_checks_page.dart` - uses `RollMode` and `AbilityOrSkill` enums
   - [x] `lib/widgets/roll_skill_checks_widgets.dart` - `SkillTableRow`, `FinalResultDisplay`, `DieRollButton` now use `RollMode` enum
 
-### Step 3: Split large files ⏳ PENDING
-- Target: `lib/widgets/daggerheart_displays.dart` (801 lines)
-- Split into smaller, focused widget files
+### Step 3: Split large files ✅ COMPLETED
+- Split `lib/widgets/daggerheart_displays.dart` (757 lines) into 4 focused files:
+  - `daggerheart_main_display.dart` - Main `DisplayD12HopeFear` widget (~280 lines)
+  - `daggerheart_roll_buttons.dart` - Roll button widgets (~110 lines)
+  - `daggerheart_stats.dart` - `DaggerheartRollStatsCard` (~85 lines)
+  - `daggerheart_dice_displays.dart` - `DisplayHopeD12`, `DisplayFearD12`, `DisplayAdvDisD6` (~135 lines)
+- Removed unused `Last10RollsHopeFear` widget (dead code replaced by `RollHistoryGrid`)
+- Updated import in `daggerheart_page.dart`
 
-### Step 4: Add dartdoc comments ⏳ PENDING
-- Document public APIs in state classes and key widgets
+### Step 4: Add dartdoc comments ✅ COMPLETED
+- Added comprehensive dartdoc to all state classes:
+  - `DnDGameState` - D&D 5e dice rolling, ability checks, damage rolls
+  - `CoCGameState` - Call of Cthulhu D100 percentile rolls
+  - `DaggerheartGameState` - Daggerheart Hope/Fear duality dice
+  - `AnyDiceState` - Custom dice roller for any game system
+- Documented all public properties and methods with:
+  - Class-level descriptions explaining purpose and game mechanics
+  - Property documentation for state variables
+  - Method documentation with parameter descriptions
+- `RollHistoryGrid<T>` already had comprehensive dartdoc (added in Step 1)
 
 ### Step 5: Fix memory leaks ✅ COMPLETED
 - Added `dispose()` to `DnDGameState` - disposes 72 TextEditingControllers (3 maps × 24 abilities/skills)
@@ -41,10 +55,17 @@ This document tracks the progress of code quality improvements for Alice's Fatef
 - Converted `ExtraDiceRow` (StatelessWidget → StatefulWidget) with proper controller lifecycle
 - Both widgets now use `didUpdateWidget()` to sync controller text with external state changes
 
-### Step 6: Add Android back button navigation ⏳ PENDING
-- Android hardware/gesture back button should navigate within the app
-- Use `PopScope` or `WillPopScope` to intercept back button
-- Navigate to Welcome page or previous page instead of exiting app
+### Step 6: Add Android back button navigation ✅ COMPLETED
+- Added `PopScope` wrapper in `_MyHomePageState.build()` in `lib/main.dart`
+- Back button priority: (1) close sidebar if open → (2) navigate to WelcomePage → (3) exit app
+- Uses `SystemNavigator.pop()` for clean app exit
+
+### Step 7: Android 15 Edge-to-Edge Compatibility ✅ COMPLETED
+- Updated `MainActivity.kt` to call `enableEdgeToEdge()` in `onCreate()`
+- Added `androidx.activity:activity-ktx:1.9.0` dependency in `build.gradle.kts`
+- Created `values-v35/styles.xml` with `android:windowOptOutEdgeToEdgeEnforcement` opt-out
+- Updated `SafeArea` in `main.dart` to handle all insets (top, bottom, left, right)
+- Addresses Google Play Console warnings about deprecated APIs: `setStatusBarColor`, `setNavigationBarColor`, `setNavigationBarDividerColor`
 
 ---
 
@@ -52,15 +73,26 @@ This document tracks the progress of code quality improvements for Alice's Fatef
 
 | Date | Step | Action |
 |------|------|--------|
-| 2025-01-16 | 1 | Created `RollHistoryGrid<T>` generic widget |
-| 2025-01-16 | 2 | Created enums.dart with DieType, DiceHolderType, RollMode, Ability, GameSystem |
-| 2025-01-16 | 2 | Refactored DiceHolderCard to use DiceHolderType enum |
-| 2025-01-16 | 2 | Refactored roll_damage_page.dart to use DieType enum |
-| 2025-01-16 | 2 | Added Skill and AbilityOrSkill enums |
-| 2025-01-16 | 2 | Refactored dnd_state.dart: maps now use AbilityOrSkill.displayOrder and RollMode enum |
-| 2025-01-16 | 2 | Refactored roll_ability_checks_page.dart to use enums |
-| 2025-01-16 | 2 | Refactored roll_skill_checks_widgets.dart to use RollMode enum |
-| 2025-01-16 | 5 | Added dispose() to DnDGameState for 72 TextEditingControllers |
-| 2025-01-16 | 5 | Added dispose() to RollDamagePageState for 3 TextEditingControllers |
-| 2025-01-16 | 5 | Converted AbilityExtraDiceRow to StatefulWidget with proper controller lifecycle |
-| 2025-01-16 | 5 | Converted ExtraDiceRow to StatefulWidget with proper controller lifecycle |
+| 2026-01-16 | 1 | Created `RollHistoryGrid<T>` generic widget |
+| 2026-01-16 | 2 | Created enums.dart with DieType, DiceHolderType, RollMode, Ability, GameSystem |
+| 2026-01-16 | 2 | Refactored DiceHolderCard to use DiceHolderType enum |
+| 2026-01-16 | 2 | Refactored roll_damage_page.dart to use DieType enum |
+| 2026-01-16 | 2 | Added Skill and AbilityOrSkill enums |
+| 2026-01-16 | 2 | Refactored dnd_state.dart: maps now use AbilityOrSkill.displayOrder and RollMode enum |
+| 2026-01-16 | 2 | Refactored roll_ability_checks_page.dart to use enums |
+| 2026-01-16 | 2 | Refactored roll_skill_checks_widgets.dart to use RollMode enum |
+| 2026-01-16 | 5 | Added dispose() to DnDGameState for 72 TextEditingControllers |
+| 2026-01-16 | 5 | Added dispose() to RollDamagePageState for 3 TextEditingControllers |
+| 2026-01-16 | 5 | Converted AbilityExtraDiceRow to StatefulWidget with proper controller lifecycle |
+| 2026-01-16 | 5 | Converted ExtraDiceRow to StatefulWidget with proper controller lifecycle |
+| 2026-01-17 | 6 | Added PopScope in main.dart for Android back button navigation |
+| 2026-01-17 | 7 | Added enableEdgeToEdge() to MainActivity.kt |
+| 2026-01-17 | 7 | Added androidx.activity:activity-ktx dependency |
+| 2026-01-17 | 7 | Created values-v35/styles.xml with edge-to-edge opt-out |
+| 2026-01-17 | 7 | Updated SafeArea in main.dart for full inset handling |
+| 2026-01-17 | 3 | Split daggerheart_displays.dart into 4 focused widget files |
+| 2026-01-17 | 3 | Removed dead code (Last10RollsHopeFear widget) |
+| 2026-01-17 | 4 | Added dartdoc comments to DnDGameState |
+| 2026-01-17 | 4 | Added dartdoc comments to CoCGameState |
+| 2026-01-17 | 4 | Added dartdoc comments to DaggerheartGameState |
+| 2026-01-17 | 4 | Added dartdoc comments to AnyDiceState |

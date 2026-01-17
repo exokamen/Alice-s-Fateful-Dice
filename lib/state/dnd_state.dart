@@ -3,28 +3,47 @@ import 'package:alices_fateful_dice/widgets/dice.dart';
 import 'package:flutter/material.dart';
 import 'dart:math';
 
-/// Helper to generate a map with all ability/skill names as keys
+/// Helper to generate a map with all ability/skill names as keys.
 Map<String, T> _createAbilityMap<T>(T Function() valueFactory) {
   return {
     for (var item in AbilityOrSkill.displayOrder) item.displayName: valueFactory(),
   };
 }
 
-
+/// Manages game state for D&D 5e dice rolling.
+/// 
+/// This state class handles:
+/// - D20 rolls with advantage/disadvantage
+/// - Dice pool and jail management (visual dice selection)
+/// - Ability/skill check rolls with modifiers
+/// - Damage roll tracking
+/// - Extra dice configurations for bonus dice
+/// 
+/// Uses [ChangeNotifier] to notify widgets of state changes.
 class DnDGameState extends ChangeNotifier {
-  // DnD specific variables: 
+  /// History of D20 rolls for the current die.
   var d20rolls = <RollInfo>[];
+  
+  /// The most recent D20 roll result.
   var currentD20roll = 0;
+  
+  /// First roll when rolling with advantage/disadvantage.
   int? advRoll1;
+  
+  /// Second roll when rolling with advantage/disadvantage.
   int? advRoll2;
-  bool? showAdvantage = false; // true for advantage, false for disadvantage, null for normal
+  
+  /// Current roll mode: true=advantage, false=disadvantage, null=normal.
+  bool? showAdvantage = false;
 
-  // Extra dice configuration: list of {count, sides} pairs
+  /// Extra dice configurations: list of (count, sides) pairs.
+  /// Used for adding bonus dice like Bardic Inspiration or Sneak Attack.
   var extraDiceConfigs = <({int count, int sides})>[];
-  // Results from the last roll of extra dice: list of {sides, rolls, total}
+  
+  /// Results from rolling extra dice: list of (sides, rolls, total).
   var extraDiceResults = <({int sides, List<int> rolls, int total})>[];
 
-  // A list of d20 assets to choose from
+  /// Available D20 assets for visual variety.
   static const d20AssetsList = [
     'assets/d20_black.riv',
     'assets/d20_blue.riv',
@@ -36,57 +55,65 @@ class DnDGameState extends ChangeNotifier {
     'assets/d20_pink.riv',
   ];
   
+  /// Pool of available D20 dice the user can select from.
   final dicePool = List.generate(
     8,
     (i) => D20Die(rivAsset: d20AssetsList[i % d20AssetsList.length]),
   );
 
+  /// The currently selected D20 die for rolling.
   var currentD20Die = D20Die();
-  // A list of dice that have been "jailed" (removed from the pool)
+  
+  /// Dice that have been "jailed" (removed from active pool).
   final diceJail = <D20Die>[];
 
-  // DnD Damage Roll specific
+  /// History of damage rolls (last 10).
   var last10DamageRolls = <RollDnDDamage>[];
+  
+  /// The most recent damage roll result.
   RollDnDDamage? currentDamageRoll;
 
-  // DnD skill checks specific
-  // Map of skill name to roll results. The mode here is a record, not a setting. 
+  /// Roll results for each ability/skill check.
+  /// Key is the ability/skill display name, value contains rolls, mode, and extra dice.
   final Map<String, ({List<int?> rolls, RollMode mode, List<int>? extraDiceTotals, int? extraDiceSum})?> abilityRollResults = {
     for (var item in AbilityOrSkill.displayOrder)
       item.displayName: (rolls: <int?>[], mode: RollMode.normal, extraDiceTotals: null, extraDiceSum: null),
   };
 
-  // Use a Map to store ability proficiency state for each ability
+  /// Proficiency bonus controllers for each ability/skill.
   final Map<String, TextEditingController> abilityProficiency = 
       _createAbilityMap(() => TextEditingController());
 
-  // Also store controllers/values for each skill
+  /// Ability modifier controllers for each ability/skill.
   final Map<String, TextEditingController> abilityControllers = 
       _createAbilityMap(() => TextEditingController());
 
-  // Also store other bonuses for each ability
+  /// Other bonus controllers for each ability/skill.
   final Map<String, TextEditingController> otherBonusControllers = 
       _createAbilityMap(() => TextEditingController());
 
-  // advantage/disadvantage/normal mode for each ability check
+  /// Roll mode (normal/advantage/disadvantage) for each ability check.
   final Map<String, RollMode> rollModes = {
     for (var item in AbilityOrSkill.displayOrder) item.displayName: RollMode.normal,
   };
 
-  // Extra dice per ability check: ability name -> list of {count, sides} pairs
+  /// Extra dice configurations per ability (e.g., Guidance, Bardic Inspiration).
   final Map<String, List<({int count, int sides})>> abilityExtraDiceConfigs = {
     for (var item in AbilityOrSkill.displayOrder) item.displayName: [],
   };
-  // Results from the last roll of extra dice per ability
+  
+  /// Results from rolling extra dice for each ability.
   final Map<String, List<({int sides, List<int> rolls, int total})>> abilityExtraDiceResults = {
     for (var item in AbilityOrSkill.displayOrder) item.displayName: [],
   };
 
-  // Damage roll extra dice (separate from ability check extra dice)
+  /// Extra dice configs specific to damage rolls.
   var damageExtraDiceConfigs = <({int count, int sides})>[];
 
   // ========== Methods ==========
 
+  /// Moves a die to the jail, removing it from the active pool.
+  /// Resets all roll state when a die is jailed.
   void jailDie(D20Die die) {
     diceJail.add(die);
     // Reset roll state when jailing a die
@@ -98,6 +125,10 @@ class DnDGameState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Handles tapping a die in either the pool or jail holder.
+  /// 
+  /// If [holderType] is [DiceHolderType.jail], moves the die back to the pool.
+  /// If [holderType] is [DiceHolderType.pool], swaps it with the current die.
   void onTapDieInHolder(D20Die die, DiceHolderType holderType) {
     if (holderType == DiceHolderType.jail) {
       // Move die from jail to pool
@@ -117,6 +148,8 @@ class DnDGameState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Rolls the D20 normally (single die, no advantage/disadvantage).
+  /// Also rolls any configured extra dice.
   void rollD20Normal() {
     currentD20roll = currentD20Die.roll();
     _rollExtraDice();
@@ -131,6 +164,8 @@ class DnDGameState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Rolls the D20 with advantage (roll twice, take higher).
+  /// Also rolls any configured extra dice.
   void rollD20WithAdvantage() {
     advRoll1 = currentD20Die.roll();
     advRoll2 = currentD20Die.roll();
@@ -145,6 +180,8 @@ class DnDGameState extends ChangeNotifier {
     notifyListeners();  
   }
 
+  /// Rolls the D20 with disadvantage (roll twice, take lower).
+  /// Also rolls any configured extra dice.
   void rollD20WithDisadvantage() {
     advRoll1 = currentD20Die.roll();
     advRoll2 = currentD20Die.roll();
@@ -159,12 +196,13 @@ class DnDGameState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Extra dice methods
+  /// Adds a new extra die configuration (defaults to 1d4).
   void addExtraDie() {
     extraDiceConfigs.add((count: 1, sides: 4));
     notifyListeners();
   }
 
+  /// Updates an extra die's count or sides at the given [index].
   void updateExtraDie(int index, {int? count, int? sides}) {
     if (index >= 0 && index < extraDiceConfigs.length) {
       final current = extraDiceConfigs[index];
@@ -176,6 +214,7 @@ class DnDGameState extends ChangeNotifier {
     }
   }
 
+  /// Removes an extra die configuration at the given [index].
   void removeExtraDie(int index) {
     if (index >= 0 && index < extraDiceConfigs.length) {
       extraDiceConfigs.removeAt(index);
@@ -187,7 +226,7 @@ class DnDGameState extends ChangeNotifier {
     }
   }
 
-  // Damage-specific extra dice methods
+  /// Adds a new damage-specific extra die (defaults to 1d4).
   void addDamageExtraDie() {
     damageExtraDiceConfigs.add((count: 1, sides: 4));
     notifyListeners();
@@ -224,6 +263,11 @@ class DnDGameState extends ChangeNotifier {
     }
   }
 
+  /// Rolls an ability/skill check with the specified [mode].
+  /// 
+  /// [abilityName] is the display name of the ability or skill.
+  /// [mode] determines if it's a normal roll, advantage, or disadvantage.
+  /// Also rolls any extra dice configured for this ability.
   void rollAbilityCheck(String abilityName, RollMode mode) { 
     // Roll extra dice first
     final extraResults = _rollAbilityExtraDice(abilityName);
@@ -262,12 +306,13 @@ class DnDGameState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Updates the roll mode for an ability check.
   void updateAbilityCheckRollMode(String abilityName, RollMode mode) {
     rollModes[abilityName] = mode;
     notifyListeners();
   }
 
-  // Ability extra dice methods
+  /// Adds an extra die for a specific ability check.
   void addAbilityExtraDie(String abilityName) {
     abilityExtraDiceConfigs[abilityName]?.add((count: 1, sides: 4));
     notifyListeners();

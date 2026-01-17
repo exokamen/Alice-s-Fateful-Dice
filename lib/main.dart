@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:rive/rive.dart';
 
 import 'package:alices_fateful_dice/state/dnd_state.dart';
 import 'package:alices_fateful_dice/state/coc_state.dart';
@@ -17,9 +18,11 @@ import 'pages/roll_damage_page.dart';
 import 'pages/cocthulhu_page.dart';
 import 'pages/daggerheart_page.dart';
 
-void main() {
+Future<void> main() async {
   // Ensure Flutter binding is initialized before calling SystemChrome
   WidgetsFlutterBinding.ensureInitialized();
+  // Initialize Rive native runtime (required for rive 0.14.x)
+  await RiveNative.init();
   // Enable edge-to-edge rendering so the app can properly handle system UI insets.
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   runApp(DiceApp());
@@ -109,11 +112,31 @@ class _MyHomePageState extends State<MyHomePage> {
         throw UnimplementedError('no widget for $selectedIndex');
     }
 
-    return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 4.0,
-        leadingWidth: 64.0,
-        leading: Padding(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        
+        // Priority 1: Close sidebar if open
+        if (isSidebarVisible) {
+          setState(() => isSidebarVisible = false);
+          return;
+        }
+        
+        // Priority 2: Navigate to Welcome page if not already there
+        if (selectedIndex != 0) {
+          setState(() => selectedIndex = 0);
+          return;
+        }
+        
+        // Priority 3: Exit app
+        SystemNavigator.pop();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          titleSpacing: 4.0,
+          leadingWidth: 64.0,
+          leading: Padding(
           padding: const EdgeInsets.only(left: 8.0, right: 4.0),
           child: Container(
             decoration: const BoxDecoration(
@@ -151,10 +174,11 @@ class _MyHomePageState extends State<MyHomePage> {
         centerTitle: false,
       ),
       body: SafeArea(
+        // Handle system UI insets for edge-to-edge display (Android 15+)
         bottom: true,
-        left: false,
-        right: false,
-        top: false,
+        left: true,
+        right: true,
+        top: true,
         child: Stack(  // Changed from Row to Stack
           children: [
             // ----- MAIN PAGE (full width) -----
@@ -194,6 +218,7 @@ class _MyHomePageState extends State<MyHomePage> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

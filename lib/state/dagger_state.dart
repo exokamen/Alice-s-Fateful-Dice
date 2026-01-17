@@ -1,19 +1,53 @@
 import 'package:alices_fateful_dice/widgets/dice.dart';
 import 'package:flutter/material.dart';
 
+/// Manages game state for Daggerheart duality dice rolling.
+/// 
+/// In Daggerheart, players roll two D12s simultaneously:
+/// - Hope die: Blue, represents positive outcomes
+/// - Fear die: Red, represents complications
+/// 
+/// The higher die determines the result type:
+/// - Hope higher: succeed/fail with Hope (player chooses positive narrative)
+/// - Fear higher: succeed/fail with Fear (GM introduces complication)
+/// - Equal: Critical success (counts as Hope)
+/// 
+/// Advantage adds a D6 to the total, disadvantage subtracts a D6.
+/// 
+/// Uses [ChangeNotifier] to notify widgets of state changes.
 class DaggerheartGameState extends ChangeNotifier {
-  // Daggerheart specific
+  /// The Fear D12 die (red).
   var d12Fear = D12Die(pngAsset: 'assets/d12_fear.png');
+  
+  /// The Hope D12 die (blue).
   var d12Hope = D12Die(pngAsset: 'assets/d12_hope.png');
+  
+  /// The D6 used for advantage/disadvantage rolls.
   var d6AdvDis = D6Die(rivAsset: 'assets/d6_adv.png');
-  // A list to keep track of the last 10 Hope/Fear rolls
+  
+  /// History of Hope/Fear rolls (displayed in roll history grid).
   var d12rollsHopeFear = <RollInfoDaggerheart>[];
+  
+  /// Current Hope die result.
   var currentD12HopeRoll = 0;
+  
+  /// Current Fear die result.
   var currentD12FearRoll = 0;
-  bool? currentAdvantage; // true, false, or null
+  
+  /// Current advantage state: true=advantage, false=disadvantage, null=normal.
+  bool? currentAdvantage;
 
   // ========== Methods ==========
 
+  /// Rolls the Hope and Fear dice together.
+  /// 
+  /// [advantage] determines the roll type:
+  /// - `true`: Advantage roll (adds D6 to total)
+  /// - `false`: Disadvantage roll (subtracts D6 from total)
+  /// - `null`: Normal roll (no D6 modifier)
+  /// 
+  /// The result determines Hope vs Fear based on which D12 is higher.
+  /// Equal rolls are critical successes (counted as Hope).
   void rollD12HopeFear(bool? advantage) {
     currentD12HopeRoll = d12Hope.roll(); // Placeholder for D12 Hope/Fear roll logic
     currentD12FearRoll = d12Fear.roll();

@@ -115,7 +115,7 @@ class Sidebar extends StatelessWidget {
             child: ElevatedButton.icon(
               icon: Icon(FontAwesomeIcons.mugHot, size: buttonIconSize),
               label: Text(
-                isNarrow ? 'Ko-fi' : 'Support on Ko-fi',
+                isNarrow ? 'Support' : 'Toss a coin on Ko-fi',
                 style: TextStyle(fontSize: buttonFontSize, fontWeight: FontWeight.w600),
               ),
               style: ElevatedButton.styleFrom(

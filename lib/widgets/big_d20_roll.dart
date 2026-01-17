@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import 'package:rive/rive.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
+import 'package:alices_fateful_dice/widgets/rive_simple_asset.dart';
 
 
 class BigD20Roll extends StatelessWidget {
@@ -107,9 +108,9 @@ class BigD20Roll extends StatelessWidget {
                   child: SizedBox(
                     width: size,
                     height: size,
-                    child: RiveAnimation.asset(
-                      currentD20die.rivAsset,
-                      fit: BoxFit.contain,
+                    child: RiveSimpleAsset(
+                      assetPath: currentD20die.rivAsset,
+                      fit: Fit.contain,
                     ),
                   ),
                 ),

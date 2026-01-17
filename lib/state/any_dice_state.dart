@@ -1,26 +1,37 @@
 import 'package:flutter/material.dart';
 import 'dart:math';
 
+/// Manages state for the "Any Dice" custom dice roller.
+/// 
+/// This state class allows users to:
+/// - Configure any number of dice with custom sides
+/// - Roll all dice together or individually
+/// - Track roll history (last 10 rolls)
+/// 
+/// Useful for games with non-standard dice or complex dice pools.
+/// 
+/// Uses [ChangeNotifier] to notify widgets of state changes.
 class AnyDiceState extends ChangeNotifier {
-  // Extra dice configuration: list of {count, sides} pairs
+  /// Dice configurations: list of (count, sides) pairs.
+  /// Example: [(2, 6), (1, 8)] means 2d6 + 1d8.
   var extraDiceConfigs = <({int count, int sides})>[];
   
-  // Results from the last roll of extra dice: list of {sides, rolls, total}
+  /// Results from the last roll: list of (sides, rolls, total).
   var extraDiceResults = <({int sides, List<int> rolls, int total})>[];
 
-  // Total of all dice combined
+  /// Grand total of all dice combined.
   int? totalResult;
 
-  // History of rolls (last 10)
+  /// History of rolls (last 10), each containing total and individual dice results.
   var rollHistory = <({int total, List<({int sides, List<int> rolls, int total})> diceResults})>[];
 
-  // Add a new die configuration
+  /// Adds a new die configuration (defaults to 1d6).
   void addExtraDie() {
     extraDiceConfigs.add((count: 1, sides: 6));
     notifyListeners();
   }
 
-  // Update a die's count or sides
+  /// Updates a die's count or sides at the given [index].
   void updateExtraDie(int index, {int? count, int? sides}) {
     if (index >= 0 && index < extraDiceConfigs.length) {
       final current = extraDiceConfigs[index];
@@ -32,7 +43,7 @@ class AnyDiceState extends ChangeNotifier {
     }
   }
 
-  // Remove a die configuration
+  /// Removes a die configuration at the given [index].
   void removeExtraDie(int index) {
     if (index >= 0 && index < extraDiceConfigs.length) {
       extraDiceConfigs.removeAt(index);
@@ -43,7 +54,8 @@ class AnyDiceState extends ChangeNotifier {
     }
   }
 
-  // Roll all configured dice
+  /// Rolls all configured dice and updates results.
+  /// Adds the roll to history (keeps last 10).
   void rollAllDice() {
     if (extraDiceConfigs.isEmpty) return;
 
@@ -74,7 +86,8 @@ class AnyDiceState extends ChangeNotifier {
     totalResult = extraDiceResults.fold<int>(0, (sum, result) => sum + result.total);
   }
 
-  // Roll a single die at the given index
+  /// Rolls a single die at the given [index].
+  /// Updates the result for that die and recalculates the total.
   void rollSingleDie(int index) {
     if (index < 0 || index >= extraDiceConfigs.length) return;
 
@@ -107,7 +120,7 @@ class AnyDiceState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Clear all dice
+  /// Clears all dice configurations and results.
   void clearAllDice() {
     extraDiceConfigs.clear();
     extraDiceResults.clear();
@@ -115,7 +128,7 @@ class AnyDiceState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Clear history
+  /// Clears the roll history.
   void clearHistory() {
     rollHistory.clear();
     notifyListeners();
