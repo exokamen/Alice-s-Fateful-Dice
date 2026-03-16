@@ -446,7 +446,7 @@ output-localization-file: app_localizations.dart
 
 ### 11. Remove unused `in_app_purchase` dependency
 
-**Status:** Not started
+**Status:** ✅ Complete
 
 #### Implementation plan
 

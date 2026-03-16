@@ -1,17 +1,26 @@
-import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:alices_fateful_dice/services/persistence_service.dart';
 
 /// Manages sound and haptic feedback for dice rolls.
-///
-/// Provides haptic feedback via the platform and a sound-enabled toggle
-/// that is persisted across sessions.
 class AudioService extends ChangeNotifier {
   bool _soundEnabled = true;
   bool _hapticEnabled = true;
 
   bool get soundEnabled => _soundEnabled;
   bool get hapticEnabled => _hapticEnabled;
+
+  /// Whether running on a desktop platform (macOS, Linux, Windows).
+  static bool get _isDesktop =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.macOS ||
+       defaultTargetPlatform == TargetPlatform.linux ||
+       defaultTargetPlatform == TargetPlatform.windows);
+
+  AudioPlayer? _player;
+
+  AudioPlayer get _audioPlayer => _player ??= AudioPlayer();
 
   /// Toggles sound on/off and persists the preference.
   void toggleSound() {
@@ -51,7 +60,7 @@ class AudioService extends ChangeNotifier {
       HapticFeedback.mediumImpact();
     }
     if (_soundEnabled) {
-      SystemSound.play(SystemSoundType.click);
+      _playClickSound();
     }
   }
 
@@ -59,6 +68,16 @@ class AudioService extends ChangeNotifier {
   void onUiTap() {
     if (_hapticEnabled) {
       HapticFeedback.lightImpact();
+    }
+  }
+
+  void _playClickSound() {
+    if (_isDesktop && defaultTargetPlatform == TargetPlatform.macOS) {
+      _audioPlayer.play(
+        DeviceFileSource('/System/Library/Sounds/Tink.aiff'),
+      );
+    } else {
+      SystemSound.play(SystemSoundType.click);
     }
   }
 }
