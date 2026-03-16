@@ -16,7 +16,7 @@ selected dice colors, extra dice configs) are lost when the app closes. Adding l
 persistence to save/restore state across sessions would be a significant UX win,
 especially during long tabletop sessions where the app might get backgrounded.
 
-**Status:** Not started
+**Status:** ✅ Complete
 
 #### Implementation plan
 
@@ -80,7 +80,7 @@ especially during long tabletop sessions where the app might get backgrounded.
 
 ### 2. Sound & haptic feedback
 
-**Status:** Not started
+**Status:** ✅ Complete
 
 #### Implementation plan
 
