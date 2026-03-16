@@ -1,3 +1,4 @@
+import 'package:alices_fateful_dice/services/persistence_service.dart';
 import 'package:flutter/material.dart';
 import 'dart:math';
 
@@ -12,6 +13,14 @@ import 'dart:math';
 /// 
 /// Uses [ChangeNotifier] to notify widgets of state changes.
 class AnyDiceState extends ChangeNotifier {
+  PersistenceService? _persistence;
+
+  /// Attach a persistence service and load saved state.
+  void initPersistence(PersistenceService service) {
+    _persistence = service;
+    _loadFromStorage();
+  }
+
   /// Dice configurations: list of (count, sides) pairs.
   /// Example: [(2, 6), (1, 8)] means 2d6 + 1d8.
   var extraDiceConfigs = <({int count, int sides})>[];
@@ -132,6 +141,33 @@ class AnyDiceState extends ChangeNotifier {
   void clearHistory() {
     rollHistory.clear();
     notifyListeners();
+  }
+
+  // ========== Persistence ==========
+
+  void _save() {
+    final p = _persistence;
+    if (p == null) return;
+    p.saveAnyDiceState(
+      configs: extraDiceConfigs,
+      history: rollHistory.length > 10 ? rollHistory.sublist(0, 10) : rollHistory,
+    );
+  }
+
+  void _loadFromStorage() {
+    final data = _persistence?.loadAnyDiceState();
+    if (data == null) return;
+
+    extraDiceConfigs = data['configs'] as List<({int count, int sides})>;
+    rollHistory = data['history'] as List<({int total, List<({int sides, List<int> rolls, int total})> diceResults})>;
+
+    notifyListeners();
+  }
+
+  @override
+  void notifyListeners() {
+    super.notifyListeners();
+    _save();
   }
 }
 

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'dart:math';
 import 'package:alices_fateful_dice/constants/enums.dart';
+import 'package:alices_fateful_dice/services/audio_service.dart';
 import 'package:alices_fateful_dice/state/dnd_state.dart';
 import 'package:alices_fateful_dice/widgets/roll_damage_displays.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
@@ -240,6 +241,7 @@ class RollDamagePageState extends State<RollDamagePage> {
   }
 
   void _rollDamage() {
+    context.read<AudioService>().onDiceRoll();
     final appState = Provider.of<DnDGameState>(context, listen: false);
     final abilityMod = int.tryParse(_abilityModController.text) ?? 0;
     final otherMod = int.tryParse(_otherModController.text) ?? 0;

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:provider/provider.dart';
+import 'package:alices_fateful_dice/services/audio_service.dart';
 import 'package:alices_fateful_dice/widgets/ui_elements.dart' as ui_elements;
 import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
 import 'package:alices_fateful_dice/state/any_dice_state.dart';
-import 'package:provider/provider.dart';
 import 'dart:math' show min;
 
 class AnyDicePage extends StatelessWidget {
@@ -49,7 +50,10 @@ class AnyDicePage extends StatelessWidget {
                 // Roll button
                 if (appState.extraDiceConfigs.isNotEmpty)
                   ui_elements.GameButton(
-                    onPressed: () => appState.rollAllDice(),
+                    onPressed: () {
+                      context.read<AudioService>().onDiceRoll();
+                      appState.rollAllDice();
+                    },
                     icon: const Icon(FontAwesomeIcons.dice),
                     label: 'Roll All Dice',
                   ),

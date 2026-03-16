@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:alices_fateful_dice/services/audio_service.dart';
 import 'package:alices_fateful_dice/widgets/ui_elements.dart';
 import 'package:alices_fateful_dice/state/dagger_state.dart';
 
@@ -65,6 +67,7 @@ class ElevatedButtonDisadvRoll extends StatelessWidget {
   Widget build(BuildContext context) {
     return GameButton(
       onPressed: () {
+        context.read<AudioService>().onDiceRoll();
         var advantage = false;
         appState.rollD12HopeFear(advantage);
       },
@@ -84,6 +87,7 @@ class ElevatedButtonAdvantageRoll extends StatelessWidget {
   Widget build(BuildContext context) {
     return GameButton(
       onPressed: () {
+        context.read<AudioService>().onDiceRoll();
         var advantage = true;
         appState.rollD12HopeFear(advantage);
       },
@@ -108,6 +112,7 @@ class ElevatedButtonActionRoll extends StatelessWidget {
   Widget build(BuildContext context) {
     return GameButton(
       onPressed: () {
+        context.read<AudioService>().onDiceRoll();
         bool? advantage; // normal roll
         appState.rollD12HopeFear(advantage);
       },

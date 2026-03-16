@@ -106,6 +106,26 @@ class RollInfo {
   final int? extraDiceSum; // sum of all extra dice totals
 
   RollInfo(this.value, this.advantage, {this.roll1, this.roll2, this.chosen, this.extraDiceTotals, this.extraDiceSum});
+
+  Map<String, dynamic> toJson() => {
+    'value': value,
+    'advantage': advantage,
+    'roll1': roll1,
+    'roll2': roll2,
+    'chosen': chosen,
+    'extraDiceTotals': extraDiceTotals,
+    'extraDiceSum': extraDiceSum,
+  };
+
+  factory RollInfo.fromJson(Map<String, dynamic> json) => RollInfo(
+    json['value'] as int?,
+    json['advantage'] as bool?,
+    roll1: json['roll1'] as int?,
+    roll2: json['roll2'] as int?,
+    chosen: json['chosen'] as int?,
+    extraDiceTotals: (json['extraDiceTotals'] as List<dynamic>?)?.cast<int>(),
+    extraDiceSum: json['extraDiceSum'] as int?,
+  );
 }
 
 // A class to hold roll information for Daggerheart
@@ -126,6 +146,24 @@ class RollInfoDaggerheart {
     this.chosen,
     this.withHope,
   });
+
+  Map<String, dynamic> toJson() => {
+    'advantage': advantage,
+    'rollHope': rollHope,
+    'rollFear': rollFear,
+    'rollD6': rollD6,
+    'chosen': chosen,
+    'withHope': withHope,
+  };
+
+  factory RollInfoDaggerheart.fromJson(Map<String, dynamic> json) => RollInfoDaggerheart(
+    json['advantage'] as bool?,
+    rollHope: json['rollHope'] as int?,
+    rollFear: json['rollFear'] as int?,
+    rollD6: json['rollD6'] as int?,
+    chosen: json['chosen'] as int?,
+    withHope: json['withHope'] as bool?,
+  );
 }
 
 class RollDnDDamage {
@@ -150,6 +188,30 @@ class RollDnDDamage {
   });
 
   int get extraDiceTotal => extraDiceResults.fold(0, (sum, r) => sum + r.total);
+
+  Map<String, dynamic> toJson() => {
+    'total': total,
+    'diceRoll': diceRoll,
+    'abilityMod': abilityMod,
+    'otherBonus': otherBonus,
+    'sides': sides,
+    'count': count,
+    'diceRolls': diceRolls,
+    'extraDiceResults': extraDiceResults.map((r) => r.toJson()).toList(),
+  };
+
+  factory RollDnDDamage.fromJson(Map<String, dynamic> json) => RollDnDDamage(
+    json['total'] as int,
+    json['diceRoll'] as int,
+    json['abilityMod'] as int,
+    json['otherBonus'] as int,
+    json['sides'] as int,
+    json['count'] as int,
+    (json['diceRolls'] as List<dynamic>).cast<int>(),
+    extraDiceResults: (json['extraDiceResults'] as List<dynamic>)
+        .map((r) => DiceResult.fromJson(r as Map<String, dynamic>))
+        .toList(),
+  );
 }
 
 // Generic type for extra dice configuration
@@ -158,6 +220,13 @@ class DiceConfig {
   final int sides;
   
   const DiceConfig({required this.count, required this.sides});
+
+  Map<String, dynamic> toJson() => {'count': count, 'sides': sides};
+
+  factory DiceConfig.fromJson(Map<String, dynamic> json) => DiceConfig(
+    count: json['count'] as int,
+    sides: json['sides'] as int,
+  );
 }
 
 // Generic type for extra dice results
@@ -167,6 +236,14 @@ class DiceResult {
   final int total;
   
   const DiceResult({required this.sides, required this.rolls, required this.total});
+
+  Map<String, dynamic> toJson() => {'sides': sides, 'rolls': rolls, 'total': total};
+
+  factory DiceResult.fromJson(Map<String, dynamic> json) => DiceResult(
+    sides: json['sides'] as int,
+    rolls: (json['rolls'] as List<dynamic>).cast<int>(),
+    total: json['total'] as int,
+  );
 }
 
 class DiceHolderCard extends StatelessWidget {

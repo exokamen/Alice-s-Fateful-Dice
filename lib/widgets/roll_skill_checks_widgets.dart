@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import 'package:alices_fateful_dice/constants/enums.dart';
+import 'package:alices_fateful_dice/services/audio_service.dart';
 import 'package:alices_fateful_dice/state/dnd_state.dart';
 import 'package:alices_fateful_dice/widgets/ui_elements.dart';
 //import 'package:rive/rive.dart';
@@ -572,7 +574,10 @@ class DieRollButton extends StatelessWidget {
         ),
         padding: EdgeInsets.zero,
       ),
-      onPressed: onRoll,
+      onPressed: () {
+        context.read<AudioService>().onDiceRoll();
+        onRoll();
+      },
       child: SizedBox(
         width: 48,
         height: 48,

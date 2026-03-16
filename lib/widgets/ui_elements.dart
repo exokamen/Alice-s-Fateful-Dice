@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-//import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import 'package:alices_fateful_dice/services/audio_service.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart' show DiceConfig, DiceResult;
 
 class GameButton extends StatelessWidget {
@@ -354,7 +355,10 @@ class _ExtraDiceRowState extends State<ExtraDiceRow> {
             SizedBox(
               height: 32,
               child: FilledButton(
-              onPressed: () => widget.onRollDie!(widget.index),
+              onPressed: () {
+                context.read<AudioService>().onDiceRoll();
+                widget.onRollDie!(widget.index);
+              },
               style: FilledButton.styleFrom(
                 backgroundColor: Colors.grey[100],
                 foregroundColor: Colors.black,

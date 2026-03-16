@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:alices_fateful_dice/services/audio_service.dart';
 
 class Sidebar extends StatelessWidget {
   final int selectedIndex;
@@ -107,6 +109,35 @@ class Sidebar extends StatelessWidget {
                   onTap: () => onDestinationSelected(6),
                 ),
               ],
+            ),
+          ),
+          // Sound & haptic toggles
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: bottomPadding),
+            child: Consumer<AudioService>(
+              builder: (context, audio, _) {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton(
+                      icon: Icon(
+                        audio.soundEnabled ? Icons.volume_up : Icons.volume_off,
+                        size: buttonIconSize,
+                      ),
+                      tooltip: audio.soundEnabled ? 'Mute sound' : 'Unmute sound',
+                      onPressed: () => audio.toggleSound(),
+                    ),
+                    IconButton(
+                      icon: Icon(
+                        audio.hapticEnabled ? Icons.vibration : Icons.smartphone,
+                        size: buttonIconSize,
+                      ),
+                      tooltip: audio.hapticEnabled ? 'Disable haptics' : 'Enable haptics',
+                      onPressed: () => audio.toggleHaptic(),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
           // Ko-fi button at bottom

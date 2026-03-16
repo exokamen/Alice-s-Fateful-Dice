@@ -1,3 +1,4 @@
+import 'package:alices_fateful_dice/services/persistence_service.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart';
 import 'package:flutter/material.dart';
 
@@ -16,6 +17,14 @@ import 'package:flutter/material.dart';
 /// 
 /// Uses [ChangeNotifier] to notify widgets of state changes.
 class DaggerheartGameState extends ChangeNotifier {
+  PersistenceService? _persistence;
+
+  /// Attach a persistence service and load saved state.
+  void initPersistence(PersistenceService service) {
+    _persistence = service;
+    _loadFromStorage();
+  }
+
   /// The Fear D12 die (red).
   var d12Fear = D12Die(pngAsset: 'assets/d12_fear.png');
   
@@ -77,5 +86,28 @@ class DaggerheartGameState extends ChangeNotifier {
       d12rollsHopeFear.add(RollInfoDaggerheart(true, rollHope: currentD12HopeRoll, rollFear: currentD12FearRoll, rollD6: rollD6, chosen: currentD12HopeRoll, withHope: true));
     }
     notifyListeners();
+  }
+
+  // ========== Persistence ==========
+
+  void _save() {
+    final p = _persistence;
+    if (p == null) return;
+    p.saveDaggerState(
+      rolls: d12rollsHopeFear.length > 20 ? d12rollsHopeFear.sublist(d12rollsHopeFear.length - 20) : d12rollsHopeFear,
+    );
+  }
+
+  void _loadFromStorage() {
+    final data = _persistence?.loadDaggerState();
+    if (data == null) return;
+    d12rollsHopeFear = data['rolls'] as List<RollInfoDaggerheart>;
+    notifyListeners();
+  }
+
+  @override
+  void notifyListeners() {
+    super.notifyListeners();
+    _save();
   }
 }

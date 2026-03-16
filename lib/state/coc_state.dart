@@ -1,4 +1,5 @@
 import 'package:alices_fateful_dice/constants/enums.dart';
+import 'package:alices_fateful_dice/services/persistence_service.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart';
 import 'package:flutter/material.dart';
 import 'dart:math';
@@ -19,12 +20,19 @@ typedef D100DieFactory = D100Die Function();
 class CoCGameState extends ChangeNotifier {
   /// Factory for creating D100 dice (allows injection for testing).
   final D100DieFactory _d100Factory;
+  PersistenceService? _persistence;
 
   /// Creates a new CoC game state.
   /// 
   /// [d100Factory] can be provided for testing to inject mock dice.
   CoCGameState({D100DieFactory? d100Factory})
     : _d100Factory = d100Factory ?? (() => D100Die());
+
+  /// Attach a persistence service and load saved state.
+  void initPersistence(PersistenceService service) {
+    _persistence = service;
+    _loadFromStorage();
+  }
 
   /// The currently selected D100 die.
   late var currentD100Die = _d100Factory();
@@ -131,5 +139,55 @@ class CoCGameState extends ChangeNotifier {
       showAdvantageD100 = null; // reset advantage/disadvantage state
     }
     notifyListeners();
+  }
+
+  // ========== Persistence ==========
+
+  void _save() {
+    final p = _persistence;
+    if (p == null) return;
+
+    final currentAsset = currentD100Die.imageAsset;
+    final currentIndex = d100AssetsList.indexOf(currentAsset);
+
+    p.saveCoCState(
+      d100rolls: d100rolls.length > 20 ? d100rolls.sublist(d100rolls.length - 20) : d100rolls,
+      currentDieAssetIndex: currentIndex >= 0 ? currentIndex : 0,
+      jailAssetIndices: diceJailD100.map((d) => d100AssetsList.indexOf(d.imageAsset)).where((i) => i >= 0).toList(),
+    );
+  }
+
+  void _loadFromStorage() {
+    final data = _persistence?.loadCoCState();
+    if (data == null) return;
+
+    d100rolls = data['d100rolls'] as List<RollInfo>;
+
+    final dieIndex = data['currentDieIndex'] as int;
+    if (dieIndex >= 0 && dieIndex < d100AssetsList.length) {
+      final asset = d100AssetsList[dieIndex];
+      currentD100Die = D100Die(imageAsset: asset);
+      dicePoolD100.removeWhere((d) => d.imageAsset == asset);
+    }
+
+    final jailIndices = data['jailIndices'] as List<int>;
+    for (final idx in jailIndices) {
+      if (idx >= 0 && idx < d100AssetsList.length) {
+        final asset = d100AssetsList[idx];
+        final die = dicePoolD100.where((d) => d.imageAsset == asset).firstOrNull;
+        if (die != null) {
+          dicePoolD100.remove(die);
+          diceJailD100.add(die);
+        }
+      }
+    }
+
+    notifyListeners();
+  }
+
+  @override
+  void notifyListeners() {
+    super.notifyListeners();
+    _save();
   }
 }

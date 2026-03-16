@@ -1,4 +1,5 @@
 import 'package:alices_fateful_dice/constants/enums.dart';
+import 'package:alices_fateful_dice/services/persistence_service.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart';
 import 'package:flutter/material.dart';
 import 'dart:math';
@@ -21,6 +22,14 @@ Map<String, T> _createAbilityMap<T>(T Function() valueFactory) {
 /// 
 /// Uses [ChangeNotifier] to notify widgets of state changes.
 class DnDGameState extends ChangeNotifier {
+  PersistenceService? _persistence;
+
+  /// Attach a persistence service and load saved state.
+  void initPersistence(PersistenceService service) {
+    _persistence = service;
+    _loadFromStorage();
+  }
+
   /// History of D20 rolls for the current die.
   var d20rolls = <RollInfo>[];
   
@@ -369,6 +378,95 @@ class DnDGameState extends ChangeNotifier {
       last10DamageRolls.removeAt(0); // keep only the last 10 rolls
     }
     notifyListeners();
+  }
+
+  // ========== Persistence ==========
+
+  void _save() {
+    final p = _persistence;
+    if (p == null) return;
+
+    // Resolve current die asset index
+    final currentAsset = currentD20Die.rivAsset;
+    final currentIndex = d20AssetsList.indexOf(currentAsset);
+
+    p.saveDnDState(
+      d20rolls: d20rolls.length > 20 ? d20rolls.sublist(d20rolls.length - 20) : d20rolls,
+      currentDieAssetIndex: currentIndex >= 0 ? currentIndex : 0,
+      jailAssetIndices: diceJail.map((d) => d20AssetsList.indexOf(d.rivAsset)).where((i) => i >= 0).toList(),
+      abilityValues: abilityControllers.map((k, v) => MapEntry(k, v.text)),
+      proficiencyValues: abilityProficiency.map((k, v) => MapEntry(k, v.text)),
+      otherBonusValues: otherBonusControllers.map((k, v) => MapEntry(k, v.text)),
+      extraDiceConfigs: extraDiceConfigs,
+      damageExtraDiceConfigs: damageExtraDiceConfigs,
+      damageRolls: last10DamageRolls,
+      rollModes: rollModes.map((k, v) => MapEntry(k, v.displayName)),
+      abilityExtraDiceConfigs: abilityExtraDiceConfigs,
+    );
+  }
+
+  void _loadFromStorage() {
+    final data = _persistence?.loadDnDState();
+    if (data == null) return;
+
+    d20rolls = data['d20rolls'] as List<RollInfo>;
+
+    final dieIndex = data['currentDieIndex'] as int;
+    if (dieIndex >= 0 && dieIndex < d20AssetsList.length) {
+      // Remove the die at dieIndex from pool and set as current
+      final asset = d20AssetsList[dieIndex];
+      currentD20Die = D20Die(rivAsset: asset);
+      dicePool.removeWhere((d) => d.rivAsset == asset);
+    }
+
+    final jailIndices = data['jailIndices'] as List<int>;
+    for (final idx in jailIndices) {
+      if (idx >= 0 && idx < d20AssetsList.length) {
+        final asset = d20AssetsList[idx];
+        final die = dicePool.where((d) => d.rivAsset == asset).firstOrNull;
+        if (die != null) {
+          dicePool.remove(die);
+          diceJail.add(die);
+        }
+      }
+    }
+
+    final abilityValues = data['abilityValues'] as Map<String, String>;
+    for (final entry in abilityValues.entries) {
+      abilityControllers[entry.key]?.text = entry.value;
+    }
+
+    final profValues = data['proficiencyValues'] as Map<String, String>;
+    for (final entry in profValues.entries) {
+      abilityProficiency[entry.key]?.text = entry.value;
+    }
+
+    final bonusValues = data['otherBonusValues'] as Map<String, String>;
+    for (final entry in bonusValues.entries) {
+      otherBonusControllers[entry.key]?.text = entry.value;
+    }
+
+    extraDiceConfigs = data['extraDiceConfigs'] as List<({int count, int sides})>;
+    damageExtraDiceConfigs = data['damageExtraDiceConfigs'] as List<({int count, int sides})>;
+    last10DamageRolls = data['damageRolls'] as List<RollDnDDamage>;
+
+    final savedModes = data['rollModes'] as Map<String, String>;
+    for (final entry in savedModes.entries) {
+      rollModes[entry.key] = RollMode.fromString(entry.value);
+    }
+
+    final savedAbilityExtras = data['abilityExtraDiceConfigs'] as Map<String, List<({int count, int sides})>>;
+    for (final entry in savedAbilityExtras.entries) {
+      abilityExtraDiceConfigs[entry.key] = entry.value;
+    }
+
+    notifyListeners();
+  }
+
+  @override
+  void notifyListeners() {
+    super.notifyListeners();
+    _save();
   }
 
   @override

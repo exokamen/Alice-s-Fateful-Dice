@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:alices_fateful_dice/services/audio_service.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
 import 'package:alices_fateful_dice/state/dnd_state.dart';
 import 'package:alices_fateful_dice/widgets/ui_elements.dart' as ui_elements;
@@ -147,6 +149,7 @@ class ElevatedButtonRollD20 extends StatelessWidget {
   Widget build(BuildContext context) {
     return ui_elements.GameButton(
       onPressed: () {
+        context.read<AudioService>().onDiceRoll();
         appState.rollD20Normal();
       },
       icon: Icon(icon),
@@ -164,6 +167,7 @@ class ElevatedButtonRollDisadvantage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ui_elements.GameButton(
       onPressed: () {
+        context.read<AudioService>().onDiceRoll();
         appState.rollD20WithDisadvantage();
       },
       icon: const Icon(Icons.arrow_downward),
@@ -181,6 +185,7 @@ class ElevatedButtonRollAdvantage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ui_elements.GameButton(
       onPressed: () {
+        context.read<AudioService>().onDiceRoll();
         appState.rollD20WithAdvantage();
       },
       icon: const Icon(Icons.arrow_upward),

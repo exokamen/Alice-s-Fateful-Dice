@@ -1,10 +1,13 @@
 import 'package:alices_fateful_dice/pages/any_dice_page.dart';
 import 'package:alices_fateful_dice/pages/welcome_page.dart';
+import 'package:alices_fateful_dice/services/audio_service.dart';
+import 'package:alices_fateful_dice/services/persistence_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:rive/rive.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:alices_fateful_dice/state/dnd_state.dart';
 import 'package:alices_fateful_dice/state/coc_state.dart';
@@ -25,20 +28,26 @@ Future<void> main() async {
   await RiveNative.init();
   // Enable edge-to-edge rendering so the app can properly handle system UI insets.
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  runApp(DiceApp());
+  // Initialize persistence
+  final prefs = await SharedPreferences.getInstance();
+  final persistence = PersistenceService(prefs);
+  runApp(DiceApp(persistence: persistence));
 }
 
 class DiceApp extends StatelessWidget {
-  const DiceApp({super.key});
+  final PersistenceService persistence;
+
+  const DiceApp({super.key, required this.persistence});
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (context) => AnyDiceState()),
-        ChangeNotifierProvider(create: (context) => DnDGameState()),
-        ChangeNotifierProvider(create: (context) => CoCGameState()),
-        ChangeNotifierProvider(create: (context) => DaggerheartGameState()),
+        ChangeNotifierProvider(create: (context) => AudioService()..initPersistence(persistence)),
+        ChangeNotifierProvider(create: (context) => AnyDiceState()..initPersistence(persistence)),
+        ChangeNotifierProvider(create: (context) => DnDGameState()..initPersistence(persistence)),
+        ChangeNotifierProvider(create: (context) => CoCGameState()..initPersistence(persistence)),
+        ChangeNotifierProvider(create: (context) => DaggerheartGameState()..initPersistence(persistence)),
       ],
       child: MaterialApp(
         title: "Alice's Fateful Dice",
