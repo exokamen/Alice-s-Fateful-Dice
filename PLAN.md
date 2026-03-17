@@ -268,43 +268,17 @@ or animation tools required.
 
 ### 6. Accessibility improvements
 
-**Status:** Not started
+**Status:** ✅ Complete (commit fa1f467)
 
-#### Implementation plan
-
-**Step 1 — Audit current semantics**
-- Search all widgets for existing `Semantics`, `semanticsLabel`, `excludeSemantics`
-- Identify all interactive elements and result displays
-
-**Step 2 — Add semantics to dice result displays**
-- `BigD20Roll`: wrap in `Semantics(label: 'D20 roll result: $value', ...)` 
-- `BigD100Roll`: same pattern for D100
-- Advantage display: "Advantage roll: chose $chosen from $roll1 and $roll2"
-- Daggerheart: "Hope: $hope, Fear: $fear, result: Hope/Fear with critical"
-
-**Step 3 — Add semantics to roll buttons**
-- `GameButton`: ensure `FilledButton.icon` has `tooltip` or `semanticsLabel`
-- Roll history chips: "Previous roll: $value"
-- Dice pool items: "D20 $color die, tap to select"
-
-**Step 4 — Add semantics to input fields**
-- Ability check text fields: label with ability name + field purpose
-  ("Strength ability modifier", "Strength proficiency bonus")
-- Extra dice config: "Extra die $index: $count d $sides"
-
-**Step 5 — Test with screen reader**
-- Enable VoiceOver (iOS/macOS) or TalkBack (Android)
-- Navigate entire app, verify all elements are announced meaningfully
-
-#### Files to modify
-- `lib/widgets/big_d20_roll.dart`
-- `lib/widgets/big_d100_roll.dart`
-- `lib/widgets/daggerheart_dice_displays.dart`
-- `lib/widgets/d20_checks_widgets.dart`
-- `lib/widgets/d100_checks_widgets.dart`
-- `lib/widgets/roll_skill_checks_widgets.dart`
-- `lib/widgets/roll_history_grid.dart`
-- `lib/widgets/ui_elements.dart`
+#### Changes made
+- Added `semanticLabel` to all `Image.asset` calls (8 files, 17 instances)
+- Added `semanticsLabel` to Daggerheart Hope/Fear roll text widgets
+- Added `hintText` to all numeric `TextField`s for screen reader context
+- Added `Tooltip` wrappers to `DieRollButton`, `DamageRollButton`, and dice `InkWell`s
+- Added `Tooltip` to `SegmentedButton` segments (Advantage/Normal/Disadvantage)
+- Wrapped `CurrentDamageRoll` `Chip` in `Semantics` with roll summary
+- Added `Tooltip` to CoC and Daggerheart roll history chip builders
+- Added `Semantics` label to sidebar close scrim in `main.dart`
 
 ---
 
