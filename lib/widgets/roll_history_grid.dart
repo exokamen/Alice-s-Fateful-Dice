@@ -167,7 +167,7 @@ class RollHistoryGrid<T> extends StatelessWidget {
                               )
                             : chipBuilder(context, roll, globalIndex, maxWidth),
                         backgroundColor: isEmpty 
-                            ? Colors.grey[200]
+                            ? Theme.of(context).colorScheme.surfaceContainerHigh
                             : chipColorBuilder(roll),
                       ),
                     ),
@@ -247,7 +247,7 @@ class RollValueChipContent extends StatelessWidget {
                     _buildRollBox(roll1, roll1 == chosen),
                     Text(
                       '|',
-                      style: TextStyle(color: Colors.black54, fontSize: fontSize),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: fontSize),
                     ),
                     _buildRollBox(roll2, roll2 == chosen),
                     if (hasExtras) ...[

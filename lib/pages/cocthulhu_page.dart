@@ -192,7 +192,7 @@ class CthulhuPage extends StatelessWidget {
                             constraints: BoxConstraints(
                               maxWidth: maxWidth * 0.95,
                             ),
-                            child: _buildRollHistoryGrid(appState),
+                            child: _buildRollHistoryGrid(context, appState),
                           ),
                         ),
                         // Dice Pool, Dice Jail and Stats cards in responsive layout
@@ -248,17 +248,17 @@ class CthulhuPage extends StatelessWidget {
   }
 
   /// Builds the roll history grid using the generic RollHistoryGrid widget.
-  Widget _buildRollHistoryGrid(CoCGameState appState) {
+  Widget _buildRollHistoryGrid(BuildContext context, CoCGameState appState) {
     return RollHistoryGrid<dice.RollInfo>(
       rolls: appState.d100rolls,
       emptyRollFactory: () => dice.RollInfo(null, null),
       isEmptyRoll: (roll) => roll.value == null,
       chipColorBuilder: (roll) {
-        if (roll == null) return Colors.grey[200];
+        if (roll == null) return Theme.of(context).colorScheme.surfaceContainerHigh;
         // D100: 1 is critical success (amber), 100 is critical failure (pink)
         if (roll.value == 1) return Colors.amber[300];
         if (roll.value == 100) return Colors.pink[200];
-        return Colors.grey[200];
+        return Theme.of(context).colorScheme.surfaceContainerHigh;
       },
       chipBuilder: (context, roll, index, maxWidth) {
         if (roll == null) {

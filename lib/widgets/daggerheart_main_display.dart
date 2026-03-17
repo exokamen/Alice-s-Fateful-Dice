@@ -82,7 +82,7 @@ class DisplayD12HopeFear extends StatelessWidget {
                             constraints: BoxConstraints(
                               maxWidth: maxWidth * 0.95,
                             ),
-                            child: _buildRollHistoryGrid(appState, maxWidth),
+                            child: _buildRollHistoryGrid(context, appState, maxWidth),
                           ),
                         ),
                         // Statistics card in responsive wrap
@@ -179,7 +179,7 @@ class DisplayD12HopeFear extends StatelessWidget {
   }
 
   /// Builds the roll history grid using the generic RollHistoryGrid widget.
-  Widget _buildRollHistoryGrid(DaggerheartGameState appState, double maxWidth) {
+  Widget _buildRollHistoryGrid(BuildContext context, DaggerheartGameState appState, double maxWidth) {
     // Calculate approximate chip width to determine if full breakdown fits
     int columns;
     if (maxWidth >= 600) {
@@ -204,10 +204,10 @@ class DisplayD12HopeFear extends StatelessWidget {
       emptyRollFactory: () => dice.RollInfoDaggerheart(null),
       isEmptyRoll: (roll) => roll.rollHope == null,
       chipColorBuilder: (roll) {
-        if (roll == null || roll.rollHope == null) return Colors.grey[200];
+        if (roll == null || roll.rollHope == null) return Theme.of(context).colorScheme.surfaceContainerHigh;
         // Daggerheart: amber when Hope equals Fear (critical)
         if (roll.rollHope == roll.rollFear) return Colors.amber[300];
-        return Colors.grey[200];
+        return Theme.of(context).colorScheme.surfaceContainerHigh;
       },
       chipBuilder: (context, roll, index, chipWidth) {
         if (roll == null || roll.rollHope == null) {
@@ -248,7 +248,7 @@ class DisplayD12HopeFear extends StatelessWidget {
                         ),
                         Text(
                           roll.rollHope == null ? '' : ' + ',
-                          style: const TextStyle(color: Colors.black54, fontSize: breakdownFontSize),
+                          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: breakdownFontSize),
                         ),
                         // Fear die
                         Container(
@@ -270,14 +270,14 @@ class DisplayD12HopeFear extends StatelessWidget {
                         if ((roll.rollD6 ?? 0) != 0)
                           Text(
                             (roll.rollD6 ?? 0) > 0 ? ' + ${roll.rollD6}' : ' - ${-(roll.rollD6 ?? 0)}',
-                            style: const TextStyle(color: Colors.black54, fontSize: breakdownFontSize),
+                            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: breakdownFontSize),
                           ),
                         // Total
                         if (roll.rollHope != null && roll.rollFear != null)
                           Text(
                             ' = $total',
-                            style: const TextStyle(
-                              color: Colors.black87,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.onSurface,
                               fontSize: breakdownFontSize,
                               fontWeight: FontWeight.bold,
                             ),
@@ -288,8 +288,8 @@ class DisplayD12HopeFear extends StatelessWidget {
                 // Narrow: show only total
                 : Text(
                     '$total',
-                    style: const TextStyle(
-                      color: Colors.black87,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontSize: totalFontSize,
                       fontWeight: FontWeight.bold,
                     ),

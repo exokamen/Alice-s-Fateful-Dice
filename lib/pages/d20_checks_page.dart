@@ -205,7 +205,7 @@ class D20ChecksPage extends StatelessWidget {
                             constraints: BoxConstraints(
                               maxWidth: maxWidth * 0.95,
                             ),
-                            child: _buildRollHistoryGrid(appState),
+                            child: _buildRollHistoryGrid(context, appState),
                           ),
                         ),
                         // Dice Pool, Dice Jail and Stats cards in responsive wrap
@@ -257,16 +257,16 @@ class D20ChecksPage extends StatelessWidget {
   }
 
   /// Builds the roll history grid using the generic RollHistoryGrid widget.
-  Widget _buildRollHistoryGrid(DnDGameState appState) {
+  Widget _buildRollHistoryGrid(BuildContext context, DnDGameState appState) {
     return RollHistoryGrid<dice.RollInfo>(
       rolls: appState.d20rolls,
       emptyRollFactory: () => dice.RollInfo(null, null),
       isEmptyRoll: (roll) => roll.value == null,
       chipColorBuilder: (roll) {
-        if (roll == null) return Colors.grey[200];
+        if (roll == null) return Theme.of(context).colorScheme.surfaceContainerHigh;
         if (roll.value == 20) return Colors.amber[300];
         if (roll.value == 1) return Colors.pink[200];
-        return Colors.grey[200];
+        return Theme.of(context).colorScheme.surfaceContainerHigh;
       },
       chipBuilder: (context, roll, index, maxWidth) {
         if (roll == null) {

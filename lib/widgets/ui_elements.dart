@@ -25,8 +25,8 @@ class GameButton extends StatelessWidget {
       icon: icon,
       label: Text(label),
       style: FilledButton.styleFrom(
-        backgroundColor: Colors.grey[100],
-        foregroundColor: Colors.black,
+        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+        foregroundColor: Theme.of(context).colorScheme.onSurface,
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
         alignment: alignment,
       ),
@@ -51,7 +51,7 @@ class AddButton extends StatelessWidget {
       icon: const Icon(Icons.add, size: 18),
       label: Text(label),
       style: TextButton.styleFrom(
-        foregroundColor: Colors.black,
+        foregroundColor: Theme.of(context).colorScheme.onSurface,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       ),
     );
@@ -89,7 +89,7 @@ class PageTitleCard extends StatelessWidget {
           // Determine icon widget
           Widget iconWidget;
           if (icon is IconData) {
-            iconWidget = Icon(icon as IconData, size: 30, color: Colors.black87);
+            iconWidget = Icon(icon as IconData, size: 30, color: Theme.of(context).colorScheme.onSurface);
           } else if (icon is Widget) {
             iconWidget = icon as Widget;
           } else {
@@ -360,8 +360,8 @@ class _ExtraDiceRowState extends State<ExtraDiceRow> {
                 widget.onRollDie!(widget.index);
               },
               style: FilledButton.styleFrom(
-                backgroundColor: Colors.grey[100],
-                foregroundColor: Colors.black,
+                backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+                foregroundColor: Theme.of(context).colorScheme.onSurface,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                 elevation: 0,
                 shadowColor: Colors.transparent,

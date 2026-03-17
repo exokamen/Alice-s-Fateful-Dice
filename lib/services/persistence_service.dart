@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart';
 
@@ -203,5 +204,19 @@ class PersistenceService {
       'soundEnabled': _prefs.getBool(_soundEnabled) ?? true,
       'hapticEnabled': _prefs.getBool(_hapticEnabled) ?? true,
     };
+  }
+
+  // ── Theme ────────────────────────────────────────────────
+
+  static const _themeMode = 'theme_mode';
+
+  void saveThemeMode(ThemeMode mode) {
+    _prefs.setString(_themeMode, mode.name);
+  }
+
+  ThemeMode? loadThemeMode() {
+    final name = _prefs.getString(_themeMode);
+    if (name == null) return null;
+    return ThemeMode.values.where((m) => m.name == name).firstOrNull;
   }
 }

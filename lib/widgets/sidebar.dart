@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:alices_fateful_dice/services/audio_service.dart';
+import 'package:alices_fateful_dice/services/theme_service.dart';
 
 class Sidebar extends StatelessWidget {
   final int selectedIndex;
@@ -111,33 +112,47 @@ class Sidebar extends StatelessWidget {
               ],
             ),
           ),
-          // Sound & haptic toggles
+          // Sound, haptic & theme toggles
           Padding(
             padding: EdgeInsets.symmetric(horizontal: bottomPadding),
-            child: Consumer<AudioService>(
-              builder: (context, audio, _) {
-                return Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    IconButton(
-                      icon: Icon(
-                        audio.soundEnabled ? Icons.volume_up : Icons.volume_off,
-                        size: buttonIconSize,
-                      ),
-                      tooltip: audio.soundEnabled ? 'Mute sound' : 'Unmute sound',
-                      onPressed: () => audio.toggleSound(),
-                    ),
-                    IconButton(
-                      icon: Icon(
-                        audio.hapticEnabled ? Icons.vibration : Icons.smartphone,
-                        size: buttonIconSize,
-                      ),
-                      tooltip: audio.hapticEnabled ? 'Disable haptics' : 'Enable haptics',
-                      onPressed: () => audio.toggleHaptic(),
-                    ),
-                  ],
-                );
-              },
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Consumer<AudioService>(
+                  builder: (context, audio, _) {
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: Icon(
+                            audio.soundEnabled ? Icons.volume_up : Icons.volume_off,
+                            size: buttonIconSize,
+                          ),
+                          tooltip: audio.soundEnabled ? 'Mute sound' : 'Unmute sound',
+                          onPressed: () => audio.toggleSound(),
+                        ),
+                        IconButton(
+                          icon: Icon(
+                            audio.hapticEnabled ? Icons.vibration : Icons.smartphone,
+                            size: buttonIconSize,
+                          ),
+                          tooltip: audio.hapticEnabled ? 'Disable haptics' : 'Enable haptics',
+                          onPressed: () => audio.toggleHaptic(),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+                Consumer<ThemeService>(
+                  builder: (context, theme, _) {
+                    return IconButton(
+                      icon: Icon(theme.icon, size: buttonIconSize),
+                      tooltip: theme.tooltip,
+                      onPressed: () => theme.cycleTheme(),
+                    );
+                  },
+                ),
+              ],
             ),
           ),
           // Ko-fi button at bottom

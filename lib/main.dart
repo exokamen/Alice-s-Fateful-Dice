@@ -2,6 +2,7 @@ import 'package:alices_fateful_dice/pages/any_dice_page.dart';
 import 'package:alices_fateful_dice/pages/welcome_page.dart';
 import 'package:alices_fateful_dice/services/audio_service.dart';
 import 'package:alices_fateful_dice/services/persistence_service.dart';
+import 'package:alices_fateful_dice/services/theme_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -43,18 +44,34 @@ class DiceApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider(create: (context) => ThemeService()..initPersistence(persistence)),
         ChangeNotifierProvider(create: (context) => AudioService()..initPersistence(persistence)),
         ChangeNotifierProvider(create: (context) => AnyDiceState()..initPersistence(persistence)),
         ChangeNotifierProvider(create: (context) => DnDGameState()..initPersistence(persistence)),
         ChangeNotifierProvider(create: (context) => CoCGameState()..initPersistence(persistence)),
         ChangeNotifierProvider(create: (context) => DaggerheartGameState()..initPersistence(persistence)),
       ],
-      child: MaterialApp(
-        title: "Alice's Fateful Dice",
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: const Color.fromARGB(255, 53, 96, 67)),
-        ),
-        home: MyHomePage(),
+      child: Consumer<ThemeService>(
+        builder: (context, themeService, _) {
+          const seedColor = Color.fromARGB(255, 53, 96, 67);
+          return MaterialApp(
+            title: "Alice's Fateful Dice",
+            theme: ThemeData(
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: seedColor,
+                brightness: Brightness.light,
+              ),
+            ),
+            darkTheme: ThemeData(
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: seedColor,
+                brightness: Brightness.dark,
+              ),
+            ),
+            themeMode: themeService.themeMode,
+            home: MyHomePage(),
+          );
+        },
       ),
     );
   }
@@ -148,9 +165,9 @@ class _MyHomePageState extends State<MyHomePage> {
           leading: Padding(
           padding: const EdgeInsets.only(left: 8.0, right: 4.0),
           child: Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.fromBorderSide(BorderSide(color: Colors.black, width: 1.0)),
+              border: Border.fromBorderSide(BorderSide(color: Theme.of(context).colorScheme.onSurface, width: 1.0)),
             ),
             child: IconButton(
               icon: const Icon(FontAwesomeIcons.diceD20),

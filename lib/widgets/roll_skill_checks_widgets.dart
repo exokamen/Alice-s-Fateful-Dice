@@ -299,24 +299,6 @@ class SkillTableRow extends StatelessWidget {
             width: 125,
             height: 32,
             child: SegmentedButton<RollMode>(
-              style: ButtonStyle(
-                backgroundColor: WidgetStateProperty.resolveWith<Color?>(
-                  (states) {
-                    if (states.contains(WidgetState.selected)) {
-                      return Colors.blueGrey[400];
-                    }
-                    return null; // use default background for unselected
-                  },
-                ),
-                foregroundColor: WidgetStateProperty.resolveWith<Color?>(
-                  (states) {
-                    if (states.contains(WidgetState.selected)) {
-                      return Colors.black;
-                    }
-                    return null;
-                  },
-                ),  
-              ),   
               showSelectedIcon: false, // <-- disables the checkmark
               segments: [
                 ButtonSegment(
@@ -478,7 +460,7 @@ class FinalResultDisplay extends StatelessWidget {
       rollSpan = Text(
         chosen?.toString() ?? '',
         style: TextStyle(
-          color: Colors.black,
+          color: Theme.of(context).colorScheme.onSurface,
           fontWeight: FontWeight.bold,
           fontSize: fontSize,
         ),
@@ -493,13 +475,13 @@ class FinalResultDisplay extends StatelessWidget {
             margin: const EdgeInsets.only(left: 6),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             decoration: BoxDecoration(
-              color: Colors.black,
+              color: Theme.of(context).colorScheme.inverseSurface,
               borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
               extraSum > 0 ? '$grandTotal' : '$total',
               style: TextStyle(
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.onInverseSurface,
                 fontWeight: FontWeight.bold,
                 fontSize: fontSize,
               ),
@@ -519,7 +501,7 @@ class FinalResultDisplay extends StatelessWidget {
                     Text(
                       'Total: ',
                       style: TextStyle(
-                        color: Colors.black,
+                        color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.bold,
                         fontSize: fontSize,
                       ),
@@ -539,7 +521,7 @@ class FinalResultDisplay extends StatelessWidget {
                     ' ${other >= 0 ? '+' : '-'} ${other.abs()}'
                     '${extraSum > 0 ? ' + $extraSum' : ''} =',
                     style: TextStyle(
-                      color: Colors.black,
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.bold,
                       fontSize: fontSize,
                     ),

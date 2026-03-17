@@ -24,16 +24,13 @@ class WelcomePage extends StatelessWidget {
                   'Alice\'s Fateful Dice',
                   style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: Colors.black,
                   ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
                 Text(
                   'Choose your game system',
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Colors.black87,
-                  ),
+                  style: Theme.of(context).textTheme.bodyLarge,
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 40),
@@ -134,7 +131,6 @@ class _GameSystemSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       elevation: 2,
-      color: Colors.white,
       child: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
@@ -142,14 +138,13 @@ class _GameSystemSection extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(icon, size: 28, color: Colors.black87),
+                Icon(icon, size: 28, color: Theme.of(context).colorScheme.onSurface),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     title,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: Colors.black,
                     ),
                     overflow: TextOverflow.visible,
                     softWrap: true,
