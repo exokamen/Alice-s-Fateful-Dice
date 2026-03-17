@@ -306,17 +306,29 @@ class SkillTableRow extends StatelessWidget {
               segments: [
                 ButtonSegment(
                     value: RollMode.advantage,
-                    label: Icon(Icons.arrow_upward, size: 16),
+                    label: Semantics(
+                      label: 'Advantage',
+                      excludeSemantics: true,
+                      child: Icon(Icons.arrow_upward, size: 16),
+                    ),
                     tooltip: 'Advantage',
                   ),
                   ButtonSegment(
                     value: RollMode.normal,
-                    label: Text("•", style: TextStyle(fontSize: 16)),
+                    label: Semantics(
+                      label: 'Normal',
+                      excludeSemantics: true,
+                      child: Text("•", style: TextStyle(fontSize: 16)),
+                    ),
                     tooltip: 'Normal',
                   ),
                   ButtonSegment(
                     value: RollMode.disadvantage,
-                    label: Icon(Icons.arrow_downward, size: 16),
+                    label: Semantics(
+                      label: 'Disadvantage',
+                      excludeSemantics: true,
+                      child: Icon(Icons.arrow_downward, size: 16),
+                    ),
                     tooltip: 'Disadvantage',
                   ),
               ],
@@ -555,7 +567,11 @@ class DieRollButton extends StatelessWidget {
   
   @override
   Widget build(BuildContext context) {
-    return ElevatedButton(
+    return Semantics(
+      label: 'Roll D20',
+      button: true,
+      excludeSemantics: true,
+      child: ElevatedButton(
       style: ElevatedButton.styleFrom(
         elevation: 0,
         shape: RoundedRectangleBorder(
@@ -603,6 +619,7 @@ class DieRollButton extends StatelessWidget {
         ),
       ),
       ),
+    ),
     );
   }
 }

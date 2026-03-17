@@ -291,8 +291,12 @@ class DiceHolderCard extends StatelessWidget {
                                     ) /
                                     4 -
                                 4; // adjust size based on available space
-                            return Tooltip(
-                              message: holderType == DiceHolderType.jail ? 'Restore die to pool' : 'Select die',
+                            final dieLabel = holderType == DiceHolderType.jail ? 'Restore die to pool' : 'Select die';
+                            return Semantics(
+                              label: dieLabel,
+                              button: true,
+                              child: Tooltip(
+                              message: dieLabel,
                               child: InkWell(
                               onTap: () {
                                 appState.onTapDieInHolder(die, holderType);
@@ -305,6 +309,7 @@ class DiceHolderCard extends StatelessWidget {
                                   fit: rive.Fit.cover,
                                 ),
                               ),
+                            ),
                             ),
                             );
                           },
@@ -367,8 +372,12 @@ class DiceHolderCardD100 extends StatelessWidget {
                                     ) /
                                     4 -
                                 4; // adjust size based on available space
-                            return Tooltip(
-                              message: holderType == DiceHolderType.jail ? 'Restore die to pool' : 'Select die',
+                            final dieLabel = holderType == DiceHolderType.jail ? 'Restore die to pool' : 'Select die';
+                            return Semantics(
+                              label: dieLabel,
+                              button: true,
+                              child: Tooltip(
+                              message: dieLabel,
                               child: InkWell(
                               onTap: () {
                                 appState.onTapDieInHolderD100(die, holderType);
@@ -382,6 +391,7 @@ class DiceHolderCardD100 extends StatelessWidget {
                                   semanticLabel: 'D100 die',
                                 ),
                               ),
+                            ),
                             ),
                             );
                           },
