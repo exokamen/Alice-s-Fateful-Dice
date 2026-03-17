@@ -277,7 +277,7 @@ class CthulhuPage extends StatelessWidget {
             child: roll.advantage == null
                 ? Text(
                     roll.value?.toString() ?? '',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: fontSize),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: fontSize, color: Colors.black),
                   )
                 : Row(
                     mainAxisSize: MainAxisSize.min,

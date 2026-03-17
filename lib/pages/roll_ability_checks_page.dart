@@ -196,7 +196,13 @@ class RollAbilityChecksPage extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(16.0),
               child: ui_elements.PageTitleCard(
-                icon: Image.asset('assets/ability.png'),
+                icon: ColorFiltered(
+                  colorFilter: ColorFilter.mode(
+                    Theme.of(context).colorScheme.onSurface,
+                    BlendMode.srcIn,
+                  ),
+                  child: Image.asset('assets/ability.png'),
+                ),
                 title: "Ability Checks\nSaving Throws",
               ),
             ),

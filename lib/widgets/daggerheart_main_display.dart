@@ -248,7 +248,7 @@ class DisplayD12HopeFear extends StatelessWidget {
                         ),
                         Text(
                           roll.rollHope == null ? '' : ' + ',
-                          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: breakdownFontSize),
+                          style: TextStyle(color: Colors.black54, fontSize: breakdownFontSize),
                         ),
                         // Fear die
                         Container(
@@ -270,14 +270,14 @@ class DisplayD12HopeFear extends StatelessWidget {
                         if ((roll.rollD6 ?? 0) != 0)
                           Text(
                             (roll.rollD6 ?? 0) > 0 ? ' + ${roll.rollD6}' : ' - ${-(roll.rollD6 ?? 0)}',
-                            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: breakdownFontSize),
+                            style: TextStyle(color: Colors.black54, fontSize: breakdownFontSize),
                           ),
                         // Total
                         if (roll.rollHope != null && roll.rollFear != null)
                           Text(
                             ' = $total',
                             style: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface,
+                              color: Colors.black,
                               fontSize: breakdownFontSize,
                               fontWeight: FontWeight.bold,
                             ),
@@ -289,7 +289,7 @@ class DisplayD12HopeFear extends StatelessWidget {
                 : Text(
                     '$total',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurface,
+                      color: Colors.black,
                       fontSize: totalFontSize,
                       fontWeight: FontWeight.bold,
                     ),

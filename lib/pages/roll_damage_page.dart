@@ -51,7 +51,13 @@ class RollDamagePageState extends State<RollDamagePage> {
                 children: [
                   // Title Card
                   ui_elements.PageTitleCard(
-                    icon: Image.asset('assets/damage.png'),
+                    icon: ColorFiltered(
+                      colorFilter: ColorFilter.mode(
+                        Theme.of(context).colorScheme.onSurface,
+                        BlendMode.srcIn,
+                      ),
+                      child: Image.asset('assets/damage.png'),
+                    ),
                     title: "Roll Damage",
                   ),
                   const SizedBox(height: 12),

@@ -236,6 +236,7 @@ class RollValueChipContent extends StatelessWidget {
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: fontSize,
+                  color: Colors.black,
                 ),
                 overflow: TextOverflow.ellipsis,
               )

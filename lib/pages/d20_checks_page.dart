@@ -299,7 +299,7 @@ class D20ChecksPage extends StatelessWidget {
                       hasExtras 
                           ? '${roll.value}$extrasStr = $totalWithExtras'
                           : roll.value?.toString() ?? '',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: Colors.black),
                       overflow: TextOverflow.ellipsis,
                     )
                   : FittedBox(
@@ -311,8 +311,8 @@ class D20ChecksPage extends StatelessWidget {
                           const Text('|', style: TextStyle(color: Colors.black54, fontSize: 11)),
                           _buildRollBox(roll.roll2, roll.roll2 == roll.chosen, roll.advantage),
                           if (hasExtras) ...[
-                            Text(extrasStr, style: const TextStyle(fontSize: 11)),
-                            Text(' = $totalWithExtras', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11)),
+                            Text(extrasStr, style: const TextStyle(fontSize: 11, color: Colors.black)),
+                            Text(' = $totalWithExtras', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: Colors.black)),
                           ],
                         ],
                       ),
