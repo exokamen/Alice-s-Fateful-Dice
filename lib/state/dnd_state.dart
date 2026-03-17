@@ -169,9 +169,11 @@ class DnDGameState extends ChangeNotifier {
     _rollExtraDice();
     final extraTotals = extraDiceResults.map((r) => r.total).toList();
     final extraSum = extraTotals.isEmpty ? null : extraTotals.fold(0, (a, b) => a + b);
+    final extraDetails = extraDiceResults.map((r) => DiceResult(sides: r.sides, rolls: r.rolls, total: r.total)).toList();
     d20rolls.add(RollInfo(currentD20roll, null, 
       extraDiceTotals: extraTotals.isEmpty ? null : extraTotals,
-      extraDiceSum: extraSum));
+      extraDiceSum: extraSum,
+      extraDiceDetails: extraDetails.isEmpty ? null : extraDetails));
     showAdvantage = null; // null for normal roll
     advRoll1 = null;
     advRoll2 = null;
@@ -188,9 +190,11 @@ class DnDGameState extends ChangeNotifier {
     _rollExtraDice();
     final extraTotals = extraDiceResults.map((r) => r.total).toList();
     final extraSum = extraTotals.isEmpty ? null : extraTotals.fold(0, (a, b) => a + b);
+    final extraDetails = extraDiceResults.map((r) => DiceResult(sides: r.sides, rolls: r.rolls, total: r.total)).toList();
     d20rolls.add(RollInfo(currentD20roll, true, roll1: advRoll1, roll2: advRoll2, chosen: currentD20roll,
       extraDiceTotals: extraTotals.isEmpty ? null : extraTotals,
-      extraDiceSum: extraSum));
+      extraDiceSum: extraSum,
+      extraDiceDetails: extraDetails.isEmpty ? null : extraDetails));
     showAdvantage = true; // true for advantage
     notifyListeners();  
   }
@@ -205,9 +209,11 @@ class DnDGameState extends ChangeNotifier {
     _rollExtraDice();
     final extraTotals = extraDiceResults.map((r) => r.total).toList();
     final extraSum = extraTotals.isEmpty ? null : extraTotals.fold(0, (a, b) => a + b);
+    final extraDetails = extraDiceResults.map((r) => DiceResult(sides: r.sides, rolls: r.rolls, total: r.total)).toList();
     d20rolls.add(RollInfo(currentD20roll, false, roll1: advRoll1, roll2: advRoll2, chosen: currentD20roll,
       extraDiceTotals: extraTotals.isEmpty ? null : extraTotals,
-      extraDiceSum: extraSum));
+      extraDiceSum: extraSum,
+      extraDiceDetails: extraDetails.isEmpty ? null : extraDetails));
     showAdvantage = false; // false for disadvantage
     notifyListeners();
   }

@@ -11,6 +11,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'dart:math' show min;
 
 /// Configuration for the roll history grid layout.
@@ -94,6 +95,10 @@ class RollHistoryGrid<T> extends StatelessWidget {
   /// For RollInfoDaggerheart, this checks if rollHope is null.
   final bool Function(T roll) isEmptyRoll;
   
+  /// Optional builder that returns a share string for a roll.
+  /// When provided, long-pressing a chip copies this string to the clipboard.
+  final String Function(T roll)? shareStringBuilder;
+  
   /// Grid configuration.
   final RollHistoryGridConfig config;
 
@@ -104,6 +109,7 @@ class RollHistoryGrid<T> extends StatelessWidget {
     required this.chipColorBuilder,
     required this.emptyRollFactory,
     required this.isEmptyRoll,
+    this.shareStringBuilder,
     this.config = const RollHistoryGridConfig(),
   });
 
@@ -159,16 +165,29 @@ class RollHistoryGrid<T> extends StatelessWidget {
                   return Expanded(
                     child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: config.chipHorizontalPadding),
-                      child: Chip(
-                        label: isEmpty
-                            ? const SizedBox(
-                                height: 20,
-                                child: Center(child: Text('')),
-                              )
-                            : chipBuilder(context, roll, globalIndex, maxWidth),
-                        backgroundColor: isEmpty 
-                            ? Theme.of(context).colorScheme.surfaceContainerHigh
-                            : chipColorBuilder(roll),
+                      child: GestureDetector(
+                        onLongPress: (!isEmpty && shareStringBuilder != null)
+                            ? () {
+                                Clipboard.setData(ClipboardData(text: shareStringBuilder!(roll as T)));
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Copied to clipboard'),
+                                    duration: Duration(seconds: 1),
+                                  ),
+                                );
+                              }
+                            : null,
+                        child: Chip(
+                          label: isEmpty
+                              ? const SizedBox(
+                                  height: 20,
+                                  child: Center(child: Text('')),
+                                )
+                              : chipBuilder(context, roll, globalIndex, maxWidth),
+                          backgroundColor: isEmpty 
+                              ? Theme.of(context).colorScheme.surfaceContainerHigh
+                              : chipColorBuilder(roll),
+                        ),
                       ),
                     ),
                   );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
 import 'package:alices_fateful_dice/widgets/ui_elements.dart' as ui_elements;
 import 'package:alices_fateful_dice/widgets/roll_history_grid.dart';
@@ -52,6 +53,21 @@ class DisplayD12HopeFear extends StatelessWidget {
                 ),
                 // Always reserve the dice area with fixed height
                 _diceArea(context, maxWidth),
+                if (appState.d12rollsHopeFear.isNotEmpty)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: IconButton(
+                      icon: const Icon(Icons.copy, size: 18),
+                      tooltip: 'Copy last roll',
+                      onPressed: () {
+                        final text = appState.d12rollsHopeFear.last.toShareString();
+                        Clipboard.setData(ClipboardData(text: text));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Copied to clipboard'), duration: Duration(seconds: 1)),
+                        );
+                      },
+                    ),
+                  ),
                 const SizedBox(height: 12),
 
                 // Action buttons bar (responsive)
@@ -206,6 +222,7 @@ class DisplayD12HopeFear extends StatelessWidget {
       ),
       emptyRollFactory: () => dice.RollInfoDaggerheart(null),
       isEmptyRoll: (roll) => roll.rollHope == null,
+      shareStringBuilder: (roll) => roll.toShareString(),
       chipColorBuilder: (roll) {
         if (roll == null || roll.rollHope == null) return Theme.of(context).colorScheme.surfaceContainerHigh;
         // Daggerheart: amber when Hope equals Fear (critical)

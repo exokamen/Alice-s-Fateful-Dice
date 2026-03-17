@@ -104,8 +104,9 @@ class RollInfo {
   final int? chosen; // the chosen roll for advantage/disadvantage rolls
   final List<int>? extraDiceTotals; // totals from each extra die roll
   final int? extraDiceSum; // sum of all extra dice totals
+  final List<DiceResult>? extraDiceDetails; // full details of each extra die
 
-  RollInfo(this.value, this.advantage, {this.roll1, this.roll2, this.chosen, this.extraDiceTotals, this.extraDiceSum});
+  RollInfo(this.value, this.advantage, {this.roll1, this.roll2, this.chosen, this.extraDiceTotals, this.extraDiceSum, this.extraDiceDetails});
 
   Map<String, dynamic> toJson() => {
     'value': value,
@@ -115,6 +116,7 @@ class RollInfo {
     'chosen': chosen,
     'extraDiceTotals': extraDiceTotals,
     'extraDiceSum': extraDiceSum,
+    'extraDiceDetails': extraDiceDetails?.map((d) => d.toJson()).toList(),
   };
 
   factory RollInfo.fromJson(Map<String, dynamic> json) => RollInfo(
@@ -125,7 +127,52 @@ class RollInfo {
     chosen: json['chosen'] as int?,
     extraDiceTotals: (json['extraDiceTotals'] as List<dynamic>?)?.cast<int>(),
     extraDiceSum: json['extraDiceSum'] as int?,
+    extraDiceDetails: (json['extraDiceDetails'] as List<dynamic>?)
+        ?.map((d) => DiceResult.fromJson(d as Map<String, dynamic>))
+        .toList(),
   );
+
+  String toShareString({String dieName = 'D20'}) {
+    final buf = StringBuffer('\u{1F3B2} $dieName');
+    final hasExtras = extraDiceTotals != null && extraDiceTotals!.isNotEmpty;
+
+    // Build extra dice label (e.g. " + 1d4 + 2d8")
+    String extrasLabel = '';
+    if (hasExtras && extraDiceDetails != null) {
+      extrasLabel = extraDiceDetails!.map((d) => '${d.rolls.length}d${d.sides}').join(' + ');
+    }
+
+    if (advantage == null) {
+      if (hasExtras && extrasLabel.isNotEmpty) {
+        buf.write(' + $extrasLabel');
+      }
+      buf.write(': ${value ?? 0}');
+      if (hasExtras) {
+        buf.write(' + ${extraDiceTotals!.join(' + ')} = ${(value ?? 0) + (extraDiceSum ?? 0)}');
+      }
+      if (dieName == 'D20') {
+        if (value == 20) buf.write(' \u2728 Natural 20!');
+        if (value == 1) buf.write(' \u{1F480} Natural 1!');
+      } else {
+        if (value == 1) buf.write(' \u2728 Critical Success!');
+        if (value == 100) buf.write(' \u{1F480} Critical Failure!');
+      }
+    } else {
+      final advType = advantage!
+          ? (dieName == 'D100' ? 'Bonus' : 'Advantage')
+          : (dieName == 'D100' ? 'Penalty' : 'Disadvantage');
+      buf.write(' ($advType)');
+      if (hasExtras && extrasLabel.isNotEmpty) {
+        buf.write(' + $extrasLabel');
+      }
+      buf.write(': rolled $roll1, $roll2 \u2192 chose $chosen');
+      if (hasExtras) {
+        buf.write(' + ${extraDiceTotals!.join(' + ')} = ${(chosen ?? 0) + (extraDiceSum ?? 0)}');
+      }
+    }
+
+    return buf.toString();
+  }
 }
 
 // A class to hold roll information for Daggerheart
@@ -164,6 +211,28 @@ class RollInfoDaggerheart {
     chosen: json['chosen'] as int?,
     withHope: json['withHope'] as bool?,
   );
+
+  String toShareString() {
+    final total = (rollHope ?? 0) + (rollFear ?? 0) + (rollD6 ?? 0);
+    final buf = StringBuffer('\u2694\uFE0F Daggerheart');
+    if (advantage != null) {
+      buf.write(advantage! ? ' (Advantage)' : ' (Disadvantage)');
+    }
+    buf.write(': Hope ${rollHope ?? 0}, Fear ${rollFear ?? 0}');
+    if ((rollD6 ?? 0) != 0) {
+      buf.write(', D6: ${rollD6! > 0 ? '+$rollD6' : '$rollD6'}');
+    }
+    buf.write(' \u2192 ');
+    if (rollHope == rollFear) {
+      buf.write('Critical! \u2728');
+    } else if (withHope == true) {
+      buf.write('with Hope');
+    } else {
+      buf.write('with Fear');
+    }
+    buf.write(' (total: $total)');
+    return buf.toString();
+  }
 }
 
 class RollDnDDamage {
@@ -212,6 +281,22 @@ class RollDnDDamage {
         .map((r) => DiceResult.fromJson(r as Map<String, dynamic>))
         .toList(),
   );
+
+  String toShareString() {
+    final buf = StringBuffer('\u2694\uFE0F Damage: ${count}d$sides');
+    buf.write('[${diceRolls.join(', ')}]');
+    if (abilityMod != 0) {
+      buf.write(abilityMod > 0 ? ' + $abilityMod ability' : ' - ${abilityMod.abs()} ability');
+    }
+    if (otherBonus != 0) {
+      buf.write(otherBonus > 0 ? ' + $otherBonus bonus' : ' - ${otherBonus.abs()} bonus');
+    }
+    for (final extra in extraDiceResults) {
+      buf.write(' + ${extra.rolls.length}d${extra.sides}[${extra.rolls.join(', ')}]');
+    }
+    buf.write(' = $total');
+    return buf.toString();
+  }
 }
 
 // Generic type for extra dice configuration

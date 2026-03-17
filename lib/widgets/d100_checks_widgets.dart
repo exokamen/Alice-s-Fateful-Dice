@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:alices_fateful_dice/services/audio_service.dart';
 import 'package:alices_fateful_dice/state/coc_state.dart';
@@ -52,6 +53,22 @@ class RollStatsCard extends StatelessWidget {
                     ? ''
                     : '100s Rolled: ${appState.d100rolls.where((roll) => roll.value == 100).length}',
               ),
+              if (appState.d100rolls.isNotEmpty)
+                IconButton(
+                  icon: const Icon(Icons.copy, size: 16),
+                  tooltip: 'Copy stats',
+                  onPressed: () {
+                    final nat1s = appState.d100rolls.where((r) => r.value == 1).length;
+                    final nat100s = appState.d100rolls.where((r) => r.value == 100).length;
+                    final text = '\u{1F3B2} D100 Session: ${appState.d100rolls.length} rolls, '
+                        'avg $meanRoll \u00B1 $stdRoll, '
+                        'critical successes: $nat1s, critical failures: $nat100s';
+                    Clipboard.setData(ClipboardData(text: text));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Stats copied to clipboard'), duration: Duration(seconds: 1)),
+                    );
+                  },
+                ),
             ],
           ),
         ),

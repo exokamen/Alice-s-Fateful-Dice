@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
@@ -165,6 +166,21 @@ class CthulhuPage extends StatelessWidget {
                 const SizedBox(height: 12),
                 // Always reserve the dice area with fixed height
                 diceArea(),
+                if (appState.d100rolls.isNotEmpty)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: IconButton(
+                      icon: const Icon(Icons.copy, size: 18),
+                      tooltip: 'Copy last roll',
+                      onPressed: () {
+                        final text = appState.d100rolls.last.toShareString(dieName: 'D100');
+                        Clipboard.setData(ClipboardData(text: text));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Copied to clipboard'), duration: Duration(seconds: 1)),
+                        );
+                      },
+                    ),
+                  ),
                 const SizedBox(height: 12),
 
                 // Action buttons bar (responsive)
@@ -256,6 +272,7 @@ class CthulhuPage extends StatelessWidget {
       rolls: appState.d100rolls,
       emptyRollFactory: () => dice.RollInfo(null, null),
       isEmptyRoll: (roll) => roll.value == null,
+      shareStringBuilder: (roll) => roll.toShareString(dieName: 'D100'),
       chipColorBuilder: (roll) {
         if (roll == null) return Theme.of(context).colorScheme.surfaceContainerHigh;
         // D100: 1 is critical success (amber), 100 is critical failure (pink)

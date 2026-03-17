@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:alices_fateful_dice/state/dnd_state.dart';
 
 class CurrentDamageRoll extends StatelessWidget {
@@ -13,7 +14,20 @@ class CurrentDamageRoll extends StatelessWidget {
     if (currentDamageRoll == null) {
       return const SizedBox.shrink();
     }
-    return Padding(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        IconButton(
+          icon: const Icon(Icons.copy, size: 18),
+          tooltip: 'Copy damage roll',
+          onPressed: () {
+            Clipboard.setData(ClipboardData(text: currentDamageRoll.toShareString()));
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Copied to clipboard'), duration: Duration(seconds: 1)),
+            );
+          },
+        ),
+        Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -177,6 +191,8 @@ class CurrentDamageRoll extends StatelessWidget {
           );
         },
       ),
+    ),
+      ],
     );
   }
 }
@@ -207,7 +223,14 @@ class Last10DamageRolls extends StatelessWidget {
                 runSpacing: 8,
                 children: last10DamageRolls
                     .map(
-                      (rollInfo) => Chip(
+                      (rollInfo) => GestureDetector(
+                        onLongPress: () {
+                          Clipboard.setData(ClipboardData(text: rollInfo.toShareString()));
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Copied to clipboard'), duration: Duration(seconds: 1)),
+                          );
+                        },
+                        child: Chip(
                         label: SizedBox(
                           width: 220,
                           height: 20,
@@ -349,6 +372,7 @@ class Last10DamageRolls extends StatelessWidget {
                           ),
                         ),
                         backgroundColor: chipColor,
+                      ),
                       ),
                     )
                     .toList(), // Map

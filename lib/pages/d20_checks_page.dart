@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
@@ -164,6 +165,21 @@ class D20ChecksPage extends StatelessWidget {
                 const SizedBox(height: 8),
                 // Always reserve the dice area with fixed height
                 diceArea(),
+                if (appState.d20rolls.isNotEmpty)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: IconButton(
+                      icon: const Icon(Icons.copy, size: 18),
+                      tooltip: 'Copy last roll',
+                      onPressed: () {
+                        final text = appState.d20rolls.last.toShareString();
+                        Clipboard.setData(ClipboardData(text: text));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Copied to clipboard'), duration: Duration(seconds: 1)),
+                        );
+                      },
+                    ),
+                  ),
                 const SizedBox(height: 8),
 
                 // Extra dice section (Add die button and configurable rows)
@@ -265,6 +281,7 @@ class D20ChecksPage extends StatelessWidget {
       rolls: appState.d20rolls,
       emptyRollFactory: () => dice.RollInfo(null, null),
       isEmptyRoll: (roll) => roll.value == null,
+      shareStringBuilder: (roll) => roll.toShareString(),
       chipColorBuilder: (roll) {
         if (roll == null) return Theme.of(context).colorScheme.surfaceContainerHigh;
         if (roll.value == 20) return Colors.amber[300];
