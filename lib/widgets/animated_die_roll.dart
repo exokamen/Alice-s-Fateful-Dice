@@ -62,6 +62,11 @@ class _AnimatedDieRollState extends State<AnimatedDieRoll>
         curve: const Interval(0.2, 1.0),
       ),
     );
+    // Animate immediately if this widget is created after a roll has happened
+    // (e.g., widget tree changed from 1 die to 2 dice on advantage switch).
+    if (widget.rollCounter > 0) {
+      _controller.forward(from: 0);
+    }
   }
 
   @override

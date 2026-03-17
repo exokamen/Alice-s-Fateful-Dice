@@ -219,7 +219,7 @@ Programmatic roll animations can be done entirely in Dart/Flutter code using
 `AnimationController`, `Transform.rotate`, and `Transform.scale` — no Rive skills
 or animation tools required.
 
-**Status:** Not started
+**Status:** ✅ Complete
 
 #### Implementation plan
 
