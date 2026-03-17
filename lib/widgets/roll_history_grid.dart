@@ -236,7 +236,7 @@ class RollValueChipContent extends StatelessWidget {
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: fontSize,
-                  color: Colors.black,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
                 overflow: TextOverflow.ellipsis,
               )
@@ -245,12 +245,12 @@ class RollValueChipContent extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _buildRollBox(roll1, roll1 == chosen),
+                    _buildRollBox(context, roll1, roll1 == chosen),
                     Text(
                       '|',
                       style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: fontSize),
                     ),
-                    _buildRollBox(roll2, roll2 == chosen),
+                    _buildRollBox(context, roll2, roll2 == chosen),
                     if (hasExtras) ...[
                       Text(
                         extrasStr,
@@ -271,7 +271,7 @@ class RollValueChipContent extends StatelessWidget {
     );
   }
 
-  Widget _buildRollBox(int? rollValue, bool isChosen) {
+  Widget _buildRollBox(BuildContext context, int? rollValue, bool isChosen) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 2),
       decoration: BoxDecoration(
@@ -284,7 +284,7 @@ class RollValueChipContent extends StatelessWidget {
         rollValue?.toString() ?? '',
         style: TextStyle(
           fontWeight: isChosen ? FontWeight.bold : FontWeight.normal,
-          color: Colors.black,
+          color: Theme.of(context).colorScheme.onSurface,
           fontSize: fontSize,
         ),
       ),

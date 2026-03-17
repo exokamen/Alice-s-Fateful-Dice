@@ -342,11 +342,11 @@ class _ExtraDiceRowState extends State<ExtraDiceRow> {
                         ),
                       ),
                       // Placeholder text
-                      const Text(
+                      Text(
                         '—',
                         style: TextStyle(
                           fontSize: 22,
-                          color: Colors.black,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                     ],
