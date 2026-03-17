@@ -276,6 +276,10 @@ class D20ChecksPage extends StatelessWidget {
           return const SizedBox(height: 20, child: Center(child: Text('')));
         }
         
+        final isCrit = roll.value == 20 || roll.value == 1;
+        final textColor = isCrit ? Colors.black : Theme.of(context).colorScheme.onSurface;
+        final dimColor = isCrit ? Colors.black54 : Theme.of(context).colorScheme.onSurfaceVariant;
+        
         // Build the chip content with extra dice support
         final hasExtras = roll.extraDiceTotals != null && roll.extraDiceTotals!.isNotEmpty;
         final extraSum = roll.extraDiceSum ?? 0;
@@ -302,7 +306,7 @@ class D20ChecksPage extends StatelessWidget {
                       hasExtras 
                           ? '${roll.value}$extrasStr = $totalWithExtras'
                           : roll.value?.toString() ?? '',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: Colors.black),
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: textColor),
                       overflow: TextOverflow.ellipsis,
                     )
                   : FittedBox(
@@ -310,12 +314,12 @@ class D20ChecksPage extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          _buildRollBox(roll.roll1, roll.roll1 == roll.chosen, roll.advantage),
-                          const Text('|', style: TextStyle(color: Colors.black54, fontSize: 11)),
-                          _buildRollBox(roll.roll2, roll.roll2 == roll.chosen, roll.advantage),
+                          _buildRollBox(context, roll.roll1, roll.roll1 == roll.chosen, roll.advantage, textColor),
+                          Text('|', style: TextStyle(color: dimColor, fontSize: 11)),
+                          _buildRollBox(context, roll.roll2, roll.roll2 == roll.chosen, roll.advantage, textColor),
                           if (hasExtras) ...[
-                            Text(extrasStr, style: const TextStyle(fontSize: 11, color: Colors.black)),
-                            Text(' = $totalWithExtras', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: Colors.black)),
+                            Text(extrasStr, style: TextStyle(fontSize: 11, color: textColor)),
+                            Text(' = $totalWithExtras', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: textColor)),
                           ],
                         ],
                       ),
@@ -327,7 +331,7 @@ class D20ChecksPage extends StatelessWidget {
     );
   }
   
-  Widget _buildRollBox(int? rollValue, bool isChosen, bool? advantage) {
+  Widget _buildRollBox(BuildContext context, int? rollValue, bool isChosen, bool? advantage, Color textColor) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 2),
       decoration: BoxDecoration(
@@ -340,7 +344,7 @@ class D20ChecksPage extends StatelessWidget {
         rollValue?.toString() ?? '',
         style: TextStyle(
           fontWeight: isChosen ? FontWeight.bold : FontWeight.normal,
-          color: Colors.black,
+          color: isChosen ? Colors.black : textColor,
           fontSize: 11,
         ),
       ),

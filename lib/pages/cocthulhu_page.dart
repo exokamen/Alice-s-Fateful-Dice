@@ -268,6 +268,10 @@ class CthulhuPage extends StatelessWidget {
           return const SizedBox(height: 20, child: Center(child: Text('')));
         }
         
+        final isCrit = roll.value == 1 || roll.value == 100;
+        final textColor = isCrit ? Colors.black : Theme.of(context).colorScheme.onSurface;
+        final dimColor = isCrit ? Colors.black54 : Theme.of(context).colorScheme.onSurfaceVariant;
+        
         // Use smaller font if any roll is 100
         final hasHundred = roll.advantage == null
             ? roll.value == 100
@@ -288,14 +292,14 @@ class CthulhuPage extends StatelessWidget {
             child: roll.advantage == null
                 ? Text(
                     roll.value?.toString() ?? '',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: fontSize, color: Theme.of(context).colorScheme.onSurface),
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: fontSize, color: textColor),
                   )
                 : Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _buildRollBox(context, roll.roll1, roll.roll1 == roll.chosen, roll.advantage, fontSize),
-                      Text(' | ', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: fontSize)),
-                      _buildRollBox(context, roll.roll2, roll.roll2 == roll.chosen, roll.advantage, fontSize),
+                      _buildRollBox(context, roll.roll1, roll.roll1 == roll.chosen, roll.advantage, fontSize, textColor),
+                      Text(' | ', style: TextStyle(color: dimColor, fontSize: fontSize)),
+                      _buildRollBox(context, roll.roll2, roll.roll2 == roll.chosen, roll.advantage, fontSize, textColor),
                     ],
                   ),
           ),
@@ -305,7 +309,7 @@ class CthulhuPage extends StatelessWidget {
     );
   }
   
-  Widget _buildRollBox(BuildContext context, int? rollValue, bool isChosen, bool? advantage, double fontSize) {
+  Widget _buildRollBox(BuildContext context, int? rollValue, bool isChosen, bool? advantage, double fontSize, Color textColor) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 2),
       decoration: BoxDecoration(
@@ -318,7 +322,7 @@ class CthulhuPage extends StatelessWidget {
         rollValue?.toString() ?? '',
         style: TextStyle(
           fontWeight: isChosen ? FontWeight.bold : FontWeight.normal,
-          color: Theme.of(context).colorScheme.onSurface,
+          color: isChosen ? Colors.black : textColor,
           fontSize: fontSize,
         ),
       ),
