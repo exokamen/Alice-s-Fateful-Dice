@@ -34,6 +34,10 @@ class DaggerheartGameState extends ChangeNotifier {
   /// The D6 used for advantage/disadvantage rolls.
   var d6AdvDis = D6Die(rivAsset: 'assets/d6_adv.png');
   
+  /// Counter incremented on each roll, used to trigger animations.
+  int _rollCounter = 0;
+  int get rollCounter => _rollCounter;
+
   /// History of Hope/Fear rolls (displayed in roll history grid).
   var d12rollsHopeFear = <RollInfoDaggerheart>[];
   
@@ -58,6 +62,7 @@ class DaggerheartGameState extends ChangeNotifier {
   /// The result determines Hope vs Fear based on which D12 is higher.
   /// Equal rolls are critical successes (counted as Hope).
   void rollD12HopeFear(bool? advantage) {
+    _rollCounter++;
     currentD12HopeRoll = d12Hope.roll(); // Placeholder for D12 Hope/Fear roll logic
     currentD12FearRoll = d12Fear.roll();
     currentAdvantage = advantage;

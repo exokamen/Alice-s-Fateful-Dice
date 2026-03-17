@@ -128,7 +128,7 @@ especially during long tabletop sessions where the app might get backgrounded.
 
 ### 3. Dark/light theme toggle
 
-**Status:** Not started
+**Status:** ✅ Complete
 
 #### Implementation plan
 

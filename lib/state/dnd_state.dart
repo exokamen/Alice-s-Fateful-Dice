@@ -30,6 +30,10 @@ class DnDGameState extends ChangeNotifier {
     _loadFromStorage();
   }
 
+  /// Counter incremented on each roll, used to trigger animations.
+  int _rollCounter = 0;
+  int get rollCounter => _rollCounter;
+
   /// History of D20 rolls for the current die.
   var d20rolls = <RollInfo>[];
   
@@ -160,6 +164,7 @@ class DnDGameState extends ChangeNotifier {
   /// Rolls the D20 normally (single die, no advantage/disadvantage).
   /// Also rolls any configured extra dice.
   void rollD20Normal() {
+    _rollCounter++;
     currentD20roll = currentD20Die.roll();
     _rollExtraDice();
     final extraTotals = extraDiceResults.map((r) => r.total).toList();
@@ -176,6 +181,7 @@ class DnDGameState extends ChangeNotifier {
   /// Rolls the D20 with advantage (roll twice, take higher).
   /// Also rolls any configured extra dice.
   void rollD20WithAdvantage() {
+    _rollCounter++;
     advRoll1 = currentD20Die.roll();
     advRoll2 = currentD20Die.roll();
     currentD20roll = max(advRoll1!, advRoll2!);
@@ -192,6 +198,7 @@ class DnDGameState extends ChangeNotifier {
   /// Rolls the D20 with disadvantage (roll twice, take lower).
   /// Also rolls any configured extra dice.
   void rollD20WithDisadvantage() {
+    _rollCounter++;
     advRoll1 = currentD20Die.roll();
     advRoll2 = currentD20Die.roll();
     currentD20roll = min(advRoll1!, advRoll2!);

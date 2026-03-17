@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
+import 'package:alices_fateful_dice/widgets/animated_die_roll.dart';
 import 'dart:math' as math;
 
 
@@ -13,12 +14,14 @@ class BigD100Roll extends StatelessWidget {
     required this.currentD100die,
     this.isChosen = false, // default to false
     this.glowColor,
+    this.rollCounter = 0,
   });
   final double maxSize;
   final bool isChosen; // if this die was the chosen one in an advantage/disadvantage roll
   final Color? glowColor; // optional glow color
   final int currentD100roll;
   final dice.D100Die currentD100die;
+  final int rollCounter;
 
   @override
   Widget build(BuildContext context) {
@@ -90,35 +93,35 @@ class BigD100Roll extends StatelessWidget {
       final scaledStyle = style.copyWith(fontSize: fontSize);
 
       return Center(
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              // Background PNG image of the d100 constrained by box
-              Positioned.fill(
-                child: Image.asset(
-                  currentD100die.imageAsset,
-                  fit: BoxFit.contain,
+        child: AnimatedDieRoll(
+          rollCounter: rollCounter,
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // Background PNG image of the d100 constrained by box
+                Positioned.fill(
+                  child: Image.asset(
+                    currentD100die.imageAsset,
+                    fit: BoxFit.contain,
+                  ),
                 ),
-              ),
-              // Overlay the roll number, centered and scaled
-              Center(
-                child: Text(
-                  currentD100roll == 0 ? '' : '$currentD100roll',
-                  style: scaledStyle,
-                  semanticsLabel: currentD100roll.toString(),
-                  textAlign: TextAlign.center,
+                // Overlay the roll number, centered and scaled
+                Center(
+                  child: Text(
+                    currentD100roll == 0 ? '' : '$currentD100roll',
+                    style: scaledStyle,
+                    semanticsLabel: currentD100roll.toString(),
+                    textAlign: TextAlign.center,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       );
     });
   }
 }
-
-
-

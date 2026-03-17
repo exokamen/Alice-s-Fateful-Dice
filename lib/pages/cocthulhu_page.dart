@@ -96,6 +96,7 @@ class CthulhuPage extends StatelessWidget {
                         maxSize: perDieSize,
                         currentD100roll: appState.advRoll1D100!,
                         currentD100die: appState.currentD100Die,
+                        rollCounter: appState.rollCounter,
                         isChosen: appState.advRoll1D100 == chosen,
                         glowColor: isAdv
                             ? (appState.advRoll1D100 == chosen
@@ -116,6 +117,7 @@ class CthulhuPage extends StatelessWidget {
                         maxSize: perDieSize,
                         currentD100roll: appState.advRoll2D100!,
                         currentD100die: appState.currentD100Die,
+                        rollCounter: appState.rollCounter,
                         isChosen: appState.advRoll2D100 == chosen,
                         glowColor: isAdv
                             ? (appState.advRoll2D100 == chosen
@@ -141,6 +143,7 @@ class CthulhuPage extends StatelessWidget {
                   maxSize: perDieSize,
                   currentD100roll: appState.currentD100roll,
                   currentD100die: appState.currentD100Die,
+                  rollCounter: appState.rollCounter,
                   isChosen: false,
                 ),
               ),

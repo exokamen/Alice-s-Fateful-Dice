@@ -34,6 +34,10 @@ class CoCGameState extends ChangeNotifier {
     _loadFromStorage();
   }
 
+  /// Counter incremented on each roll, used to trigger animations.
+  int _rollCounter = 0;
+  int get rollCounter => _rollCounter;
+
   /// The currently selected D100 die.
   late var currentD100Die = _d100Factory();
   
@@ -76,6 +80,7 @@ class CoCGameState extends ChangeNotifier {
   
   /// Rolls the D100 normally (single roll, no bonus/penalty).
   void rollD100Normal() {
+    _rollCounter++;
     currentD100roll = currentD100Die.roll();
     d100rolls.add(RollInfo(currentD100roll, null));
     showAdvantageD100 = null; // null for normal roll
@@ -87,6 +92,7 @@ class CoCGameState extends ChangeNotifier {
   /// Rolls the D100 with a bonus die (roll twice, take lower).
   /// In CoC, lower is better for skill checks.
   void rollD100WithAdvantage() {
+    _rollCounter++;
     advRoll1D100 = currentD100Die.roll();
     advRoll2D100 = currentD100Die.roll();
     currentD100roll = min(advRoll1D100!, advRoll2D100!);
@@ -98,6 +104,7 @@ class CoCGameState extends ChangeNotifier {
   /// Rolls the D100 with a penalty die (roll twice, take higher).
   /// In CoC, higher is worse for skill checks.
   void rollD100WithDisadvantage() {
+    _rollCounter++;
     advRoll1D100 = currentD100Die.roll();
     advRoll2D100 = currentD100Die.roll();
     currentD100roll = max(advRoll1D100!, advRoll2D100!);

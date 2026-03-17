@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:rive/rive.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
 import 'package:alices_fateful_dice/widgets/rive_simple_asset.dart';
+import 'package:alices_fateful_dice/widgets/animated_die_roll.dart';
 
 
 class BigD20Roll extends StatelessWidget {
@@ -18,11 +19,13 @@ class BigD20Roll extends StatelessWidget {
     required this.currentD20die,
     this.isChosen = false, // default to false
     this.glowColor,
+    this.rollCounter = 0,
   });
   final bool isChosen; // if this die was the chosen one in an advantage/disadvantage roll
   final Color? glowColor; // optional glow color
   final int currentD20roll;
   final dice.D20Die currentD20die;
+  final int rollCounter;
 
   @override
   Widget build(BuildContext context) {
@@ -96,34 +99,37 @@ class BigD20Roll extends StatelessWidget {
       final scaledStyle = style.copyWith(fontSize: fontSize);
 
       return Center(
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: ClipRect(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                // Background Rive animation constrained by box
-                Positioned.fill(
-                  child: SizedBox(
-                    width: size,
-                    height: size,
-                    child: RiveSimpleAsset(
-                      assetPath: currentD20die.rivAsset,
-                      fit: Fit.contain,
+        child: AnimatedDieRoll(
+          rollCounter: rollCounter,
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: ClipRect(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  // Background Rive animation constrained by box
+                  Positioned.fill(
+                    child: SizedBox(
+                      width: size,
+                      height: size,
+                      child: RiveSimpleAsset(
+                        assetPath: currentD20die.rivAsset,
+                        fit: Fit.contain,
+                      ),
                     ),
                   ),
-                ),
-                // Overlay the roll number, centered and scaled
-                Center(
-                  child: Text(
-                    currentD20roll == 0 ? '' : '$currentD20roll',
-                    style: scaledStyle,
-                    semanticsLabel: currentD20roll.toString(),
-                    textAlign: TextAlign.center,
+                  // Overlay the roll number, centered and scaled
+                  Center(
+                    child: Text(
+                      currentD20roll == 0 ? '' : '$currentD20roll',
+                      style: scaledStyle,
+                      semanticsLabel: currentD20roll.toString(),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

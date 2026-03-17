@@ -28,6 +28,10 @@ class AnyDiceState extends ChangeNotifier {
   /// Results from the last roll: list of (sides, rolls, total).
   var extraDiceResults = <({int sides, List<int> rolls, int total})>[];
 
+  /// Counter incremented on each roll, used to trigger animations.
+  int _rollCounter = 0;
+  int get rollCounter => _rollCounter;
+
   /// Grand total of all dice combined.
   int? totalResult;
 
@@ -67,6 +71,7 @@ class AnyDiceState extends ChangeNotifier {
   /// Adds the roll to history (keeps last 10).
   void rollAllDice() {
     if (extraDiceConfigs.isEmpty) return;
+    _rollCounter++;
 
     final random = Random();
     extraDiceResults.clear();
@@ -99,6 +104,7 @@ class AnyDiceState extends ChangeNotifier {
   /// Updates the result for that die and recalculates the total.
   void rollSingleDie(int index) {
     if (index < 0 || index >= extraDiceConfigs.length) return;
+    _rollCounter++;
 
     final random = Random();
     final config = extraDiceConfigs[index];

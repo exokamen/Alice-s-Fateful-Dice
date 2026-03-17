@@ -95,6 +95,7 @@ class D20ChecksPage extends StatelessWidget {
                         maxSize: perDieSize,
                         currentD20roll: appState.advRoll1!,
                         currentD20die: appState.currentD20Die,
+                        rollCounter: appState.rollCounter,
                         isChosen: appState.advRoll1 == chosen,
                         glowColor: isAdv
                             ? (appState.advRoll1 == chosen
@@ -115,6 +116,7 @@ class D20ChecksPage extends StatelessWidget {
                         maxSize: perDieSize,
                         currentD20roll: appState.advRoll2!,
                         currentD20die: appState.currentD20Die,
+                        rollCounter: appState.rollCounter,
                         isChosen: appState.advRoll2 == chosen,
                         glowColor: isAdv
                             ? (appState.advRoll2 == chosen
@@ -140,6 +142,7 @@ class D20ChecksPage extends StatelessWidget {
                   maxSize: perDieSize,
                   currentD20roll: appState.currentD20roll,
                   currentD20die: appState.currentD20Die,
+                  rollCounter: appState.rollCounter,
                   isChosen: false,
                 ),
               ),
