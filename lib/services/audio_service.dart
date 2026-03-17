@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -5,18 +7,14 @@ import 'package:alices_fateful_dice/services/persistence_service.dart';
 
 /// Manages sound and haptic feedback for dice rolls.
 class AudioService extends ChangeNotifier {
+  static const _clackCount = 9;
+  final _random = Random();
+
   bool _soundEnabled = true;
   bool _hapticEnabled = true;
 
   bool get soundEnabled => _soundEnabled;
   bool get hapticEnabled => _hapticEnabled;
-
-  /// Whether running on a desktop platform (macOS, Linux, Windows).
-  static bool get _isDesktop =>
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.macOS ||
-       defaultTargetPlatform == TargetPlatform.linux ||
-       defaultTargetPlatform == TargetPlatform.windows);
 
   AudioPlayer? _player;
 
@@ -60,7 +58,8 @@ class AudioService extends ChangeNotifier {
       HapticFeedback.mediumImpact();
     }
     if (_soundEnabled) {
-      _playClickSound();
+      final index = _random.nextInt(_clackCount) + 1;
+      _audioPlayer.play(AssetSource('sounds/dice_clack_$index.wav'));
     }
   }
 
@@ -68,16 +67,6 @@ class AudioService extends ChangeNotifier {
   void onUiTap() {
     if (_hapticEnabled) {
       HapticFeedback.lightImpact();
-    }
-  }
-
-  void _playClickSound() {
-    if (_isDesktop && defaultTargetPlatform == TargetPlatform.macOS) {
-      _audioPlayer.play(
-        DeviceFileSource('/System/Library/Sounds/Tink.aiff'),
-      );
-    } else {
-      SystemSound.play(SystemSoundType.click);
     }
   }
 }

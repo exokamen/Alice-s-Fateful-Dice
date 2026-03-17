@@ -81,3 +81,12 @@ flutter:
     - assets/damage_dice/d12.png
     - assets/damage_dice/d20.png
     - assets/damage_dice/d100.png
+    - assets/sounds/dice_clack_1.wav
+    - assets/sounds/dice_clack_2.wav
+    - assets/sounds/dice_clack_3.wav
+    - assets/sounds/dice_clack_4.wav
+    - assets/sounds/dice_clack_5.wav
+    - assets/sounds/dice_clack_6.wav
+    - assets/sounds/dice_clack_7.wav
+    - assets/sounds/dice_clack_8.wav
+    - assets/sounds/dice_clack_9.wav
