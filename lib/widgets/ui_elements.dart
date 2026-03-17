@@ -245,6 +245,7 @@ class _ExtraDiceRowState extends State<ExtraDiceRow> {
                 isDense: true,
                 contentPadding: EdgeInsets.symmetric(vertical: 8, horizontal: 4),
                 border: OutlineInputBorder(),
+                hintText: '#',
               ),
               controller: _countController,
               inputFormatters: [
@@ -292,6 +293,7 @@ class _ExtraDiceRowState extends State<ExtraDiceRow> {
                           width: 50,
                           height: 50,
                           fit: BoxFit.contain,
+                          semanticLabel: 'D${widget.result!.sides} die, result: ${widget.result!.total}',
                         ),
                         // Result text overlay with black outline
                         Container(
@@ -336,6 +338,7 @@ class _ExtraDiceRowState extends State<ExtraDiceRow> {
                           width: 50,
                           height: 50,
                           fit: BoxFit.contain,
+                          semanticLabel: 'D${widget.sides} die, not yet rolled',
                         ),
                       ),
                       // Placeholder text

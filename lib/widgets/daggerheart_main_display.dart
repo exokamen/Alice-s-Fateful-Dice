@@ -221,7 +221,17 @@ class DisplayD12HopeFear extends StatelessWidget {
         const breakdownFontSize = 12.0;
         const totalFontSize = 14.0;
         
-        return SizedBox(
+        final hopeOrFear = roll.withHope == true
+            ? 'with Hope'
+            : roll.withHope == false
+                ? 'with Fear'
+                : '';
+        final d6Part = (roll.rollD6 ?? 0) != 0 ? ', D6: ${roll.rollD6}' : '';
+        final tooltip = 'Hope: ${roll.rollHope}, Fear: ${roll.rollFear}$d6Part = $total $hopeOrFear';
+        
+        return Tooltip(
+          message: tooltip,
+          child: SizedBox(
           height: 20,
           child: Center(
             child: showFullBreakdown
@@ -298,6 +308,7 @@ class DisplayD12HopeFear extends StatelessWidget {
                     ),
                   ),
           ),
+        ),
         );
       },
     );

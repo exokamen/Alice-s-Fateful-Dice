@@ -29,11 +29,12 @@ class DisplayHopeD12 extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            Image.asset(d12Hope.pngAsset, fit: BoxFit.contain),
+            Image.asset(d12Hope.pngAsset, fit: BoxFit.contain, semanticLabel: 'Hope D12 die'),
             Text(
               appState.currentD12HopeRoll == 0
                   ? ''
                   : '${appState.currentD12HopeRoll}  ',
+              semanticsLabel: appState.currentD12HopeRoll == 0 ? 'No roll yet' : 'Hope roll: ${appState.currentD12HopeRoll}',
               style: TextStyle(
                 fontSize: fontSize,
                 fontWeight: FontWeight.bold,
@@ -80,11 +81,12 @@ class DisplayFearD12 extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            Image.asset(d12Fear.pngAsset, fit: BoxFit.contain),
+            Image.asset(d12Fear.pngAsset, fit: BoxFit.contain, semanticLabel: 'Fear D12 die'),
             Text(
               appState.currentD12FearRoll == 0
                   ? ''
                   : '${appState.currentD12FearRoll}  ',
+              semanticsLabel: appState.currentD12FearRoll == 0 ? 'No roll yet' : 'Fear roll: ${appState.currentD12FearRoll}',
               style: TextStyle(
                 fontSize: fontSize,
                 fontWeight: FontWeight.bold,
@@ -132,7 +134,7 @@ class DisplayAdvDisD6 extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            Image.asset('assets/d6.png', fit: BoxFit.contain),
+            Image.asset('assets/d6.png', fit: BoxFit.contain, semanticLabel: 'D6 modifier die'),
             if (appState.d12rollsHopeFear.isNotEmpty)
               Text(
                 advantage == true

@@ -291,7 +291,9 @@ class DiceHolderCard extends StatelessWidget {
                                     ) /
                                     4 -
                                 4; // adjust size based on available space
-                            return InkWell(
+                            return Tooltip(
+                              message: holderType == DiceHolderType.jail ? 'Restore die to pool' : 'Select die',
+                              child: InkWell(
                               onTap: () {
                                 appState.onTapDieInHolder(die, holderType);
                               },
@@ -303,6 +305,7 @@ class DiceHolderCard extends StatelessWidget {
                                   fit: rive.Fit.cover,
                                 ),
                               ),
+                            ),
                             );
                           },
                         ),
@@ -364,7 +367,9 @@ class DiceHolderCardD100 extends StatelessWidget {
                                     ) /
                                     4 -
                                 4; // adjust size based on available space
-                            return InkWell(
+                            return Tooltip(
+                              message: holderType == DiceHolderType.jail ? 'Restore die to pool' : 'Select die',
+                              child: InkWell(
                               onTap: () {
                                 appState.onTapDieInHolderD100(die, holderType);
                               },
@@ -374,8 +379,10 @@ class DiceHolderCardD100 extends StatelessWidget {
                                 child: Image.asset(
                                   die.imageAsset,
                                   fit: BoxFit.cover,
+                                  semanticLabel: 'D100 die',
                                 ),
                               ),
+                            ),
                             );
                           },
                         ),

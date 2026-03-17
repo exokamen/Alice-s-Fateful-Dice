@@ -23,7 +23,9 @@ class CurrentDamageRoll extends StatelessWidget {
           final mainFontSize = isNarrow ? 22.0 : 24.0;
           final diceSum = currentDamageRoll.diceRolls.reduce((a, b) => a + b);
           
-          return Chip(
+          return Semantics(
+            label: 'Damage roll: ${currentDamageRoll.count}d${currentDamageRoll.sides}, total ${currentDamageRoll.total}',
+            child: Chip(
             label: SizedBox(
               height: 80,
               child: isNarrow
@@ -171,6 +173,7 @@ class CurrentDamageRoll extends StatelessWidget {
                     ),
             ),
             backgroundColor: Color.fromARGB(255, 157, 26, 3),
+          ),
           );
         },
       ),
@@ -388,7 +391,7 @@ class DamageRollButton extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                Image.asset('assets/damage_dice/d$selectedDieType.png', fit: BoxFit.contain),
+                Image.asset('assets/damage_dice/d$selectedDieType.png', fit: BoxFit.contain, semanticLabel: 'D$selectedDieType die'),
                 Text(
                   lastDiceRoll != null ? '$lastDiceRoll' : 'Roll',
                   style: const TextStyle(

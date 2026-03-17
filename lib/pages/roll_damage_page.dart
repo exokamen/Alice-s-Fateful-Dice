@@ -56,7 +56,7 @@ class RollDamagePageState extends State<RollDamagePage> {
                         Theme.of(context).colorScheme.onSurface,
                         BlendMode.srcIn,
                       ),
-                      child: Image.asset('assets/damage.png'),
+                      child: Image.asset('assets/damage.png', semanticLabel: 'Damage icon'),
                     ),
                     title: "Roll Damage",
                   ),
@@ -156,7 +156,7 @@ class RollDamagePageState extends State<RollDamagePage> {
                                 child: SizedBox(
                                   width: 20,
                                   height: 20,
-                                  child: Image.asset('assets/ability.png'),
+                                  child: Image.asset('assets/ability.png', semanticLabel: 'Ability modifier'),
                                 ),
                               ),
                             ),
@@ -181,7 +181,7 @@ class RollDamagePageState extends State<RollDamagePage> {
                                 child: SizedBox(
                                   width: 20,
                                   height: 20,
-                                  child: Image.asset('assets/item_bonus.png'),
+                                  child: Image.asset('assets/item_bonus.png', semanticLabel: 'Item bonus'),
                                 ),
                               ),
                             ),

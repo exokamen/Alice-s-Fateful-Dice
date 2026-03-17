@@ -201,7 +201,7 @@ class RollAbilityChecksPage extends StatelessWidget {
                     Theme.of(context).colorScheme.onSurface,
                     BlendMode.srcIn,
                   ),
-                  child: Image.asset('assets/ability.png'),
+                  child: Image.asset('assets/ability.png', semanticLabel: 'Ability check icon'),
                 ),
                 title: "Ability Checks\nSaving Throws",
               ),

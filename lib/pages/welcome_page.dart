@@ -61,14 +61,14 @@ class WelcomePage extends StatelessWidget {
                     const SizedBox(height: 12),
                     ui_elements.GameButton(
                       label: 'Ability Checks & Saving Throws',
-                      icon: Image.asset('assets/ability.png', width: 24, height: 24),
+                      icon: Image.asset('assets/ability.png', width: 24, height: 24, semanticLabel: 'Ability check icon'),
                       onPressed: () => onNavigate(3),
                       alignment: Alignment.centerLeft,
                     ),
                     const SizedBox(height: 12),
                     ui_elements.GameButton(
                       label: 'Roll Damage',
-                      icon: Image.asset('assets/damage.png', width: 24, height: 24),
+                      icon: Image.asset('assets/damage.png', width: 24, height: 24, semanticLabel: 'Damage icon'),
                       onPressed: () => onNavigate(4),
                       alignment: Alignment.centerLeft,
                     ),

@@ -274,7 +274,15 @@ class CthulhuPage extends StatelessWidget {
             : (roll.roll1 == 100 || roll.roll2 == 100);
         final fontSize = hasHundred ? 12.0 : 14.0;
         
-        return SizedBox(
+        final tooltip = roll.advantage == null
+            ? 'Roll: ${roll.value}'
+            : roll.advantage == true
+                ? 'Bonus: chose ${roll.chosen} from ${roll.roll1} and ${roll.roll2}'
+                : 'Penalty: chose ${roll.chosen} from ${roll.roll1} and ${roll.roll2}';
+        
+        return Tooltip(
+          message: tooltip,
+          child: SizedBox(
           height: 20,
           child: Center(
             child: roll.advantage == null
@@ -291,6 +299,7 @@ class CthulhuPage extends StatelessWidget {
                     ],
                   ),
           ),
+        ),
         );
       },
     );

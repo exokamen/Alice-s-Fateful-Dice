@@ -106,6 +106,7 @@ class BigD100Roll extends StatelessWidget {
                   child: Image.asset(
                     currentD100die.imageAsset,
                     fit: BoxFit.contain,
+                    semanticLabel: 'D100 die',
                   ),
                 ),
                 // Overlay the roll number, centered and scaled

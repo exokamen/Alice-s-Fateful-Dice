@@ -216,8 +216,12 @@ class _MyHomePageState extends State<MyHomePage> {
               Positioned.fill(
                 child: GestureDetector(
                   onTap: _closeSidebar,
-                  child: Container(
-                    color: Colors.black54,
+                  child: Semantics(
+                    label: 'Close sidebar',
+                    button: true,
+                    child: Container(
+                      color: Colors.black54,
+                    ),
                   ),
                 ),
               ),

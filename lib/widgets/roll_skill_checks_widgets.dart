@@ -116,6 +116,7 @@ class _AbilityExtraDiceRowState extends State<AbilityExtraDiceRow> {
                 isDense: true,
                 contentPadding: EdgeInsets.symmetric(vertical: 8, horizontal: 4),
                 border: OutlineInputBorder(),
+                hintText: '#',
               ),
               controller: _countController,
               inputFormatters: [
@@ -163,6 +164,7 @@ class _AbilityExtraDiceRowState extends State<AbilityExtraDiceRow> {
                           width: 50,
                           height: 50,
                           fit: BoxFit.contain,
+                          semanticLabel: 'D${widget.result!.sides} die, result: ${widget.result!.total}',
                         ),
                         // Result text overlay with black outline
                         Container(
@@ -207,6 +209,7 @@ class _AbilityExtraDiceRowState extends State<AbilityExtraDiceRow> {
                           width: 50,
                           height: 50,
                           fit: BoxFit.contain,
+                          semanticLabel: 'D${widget.sides} die, not yet rolled',
                         ),
                       ),
                       // Placeholder text
@@ -304,14 +307,17 @@ class SkillTableRow extends StatelessWidget {
                 ButtonSegment(
                     value: RollMode.advantage,
                     label: Icon(Icons.arrow_upward, size: 16),
+                    tooltip: 'Advantage',
                   ),
                   ButtonSegment(
                     value: RollMode.normal,
                     label: Text("•", style: TextStyle(fontSize: 16)),
+                    tooltip: 'Normal',
                   ),
                   ButtonSegment(
                     value: RollMode.disadvantage,
                     label: Icon(Icons.arrow_downward, size: 16),
+                    tooltip: 'Disadvantage',
                   ),
               ],
               selected: <RollMode>{rollMode},
@@ -381,6 +387,7 @@ class TableTextField extends StatelessWidget {
           border: OutlineInputBorder(),
           isDense: true,
           contentPadding: EdgeInsets.symmetric(vertical: 8.0, horizontal: 8.0),
+          hintText: '0',
         ),
       ),
     );
@@ -560,7 +567,9 @@ class DieRollButton extends StatelessWidget {
         context.read<AudioService>().onDiceRoll();
         onRoll();
       },
-      child: SizedBox(
+      child: Tooltip(
+        message: 'Roll D20',
+        child: SizedBox(
         width: 48,
         height: 48,
         child: Stack(
@@ -569,6 +578,7 @@ class DieRollButton extends StatelessWidget {
             Image.asset(
               'assets/d20_ruby.png',
               fit: BoxFit.contain,
+              semanticLabel: 'D20 die',
             ),
             Text(
               (rollResult?.mode == RollMode.advantage || rollResult?.mode == RollMode.disadvantage)
@@ -591,6 +601,7 @@ class DieRollButton extends StatelessWidget {
             )
           ],
         ),
+      ),
       ),
     );
   }
