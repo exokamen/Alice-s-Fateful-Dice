@@ -1,4 +1,5 @@
 import 'package:alices_fateful_dice/constants/enums.dart';
+import 'package:alices_fateful_dice/models/preset.dart';
 import 'package:alices_fateful_dice/services/persistence_service.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart';
 import 'package:flutter/material.dart';
@@ -272,6 +273,11 @@ class DnDGameState extends ChangeNotifier {
     }
   }
 
+  void clearDamageExtraDice() {
+    damageExtraDiceConfigs.clear();
+    notifyListeners();
+  }
+
   void _rollExtraDice() {
     extraDiceResults = [];
     final rng = Random();
@@ -390,6 +396,59 @@ class DnDGameState extends ChangeNotifier {
     if (last10DamageRolls.length > 11) {
       last10DamageRolls.removeAt(0); // keep only the last 10 rolls
     }
+    notifyListeners();
+  }
+
+  // ========== Presets ==========
+
+  /// Build a character preset from current ability check configuration.
+  RollPreset buildCharacterPreset(String name) {
+    return RollPreset.dndCharacter(
+      name: name,
+      abilityModifiers: abilityControllers.map((k, v) => MapEntry(k, v.text)),
+      proficiencyBonuses: abilityProficiency.map((k, v) => MapEntry(k, v.text)),
+      otherBonuses: otherBonusControllers.map((k, v) => MapEntry(k, v.text)),
+      rollModes: rollModes.map((k, v) => MapEntry(k, v.displayName)),
+      abilityExtraDiceConfigs: abilityExtraDiceConfigs.map(
+        (k, v) => MapEntry(k, v.map((c) => {'count': c.count, 'sides': c.sides}).toList()),
+      ),
+    );
+  }
+
+  /// Apply a character preset to the ability check state.
+  void loadCharacterPreset(RollPreset preset) {
+    final config = preset.config;
+
+    final mods = (config['abilityModifiers'] as Map?)?.cast<String, String>() ?? {};
+    for (final entry in mods.entries) {
+      abilityControllers[entry.key]?.text = entry.value;
+    }
+
+    final profs = (config['proficiencyBonuses'] as Map?)?.cast<String, String>() ?? {};
+    for (final entry in profs.entries) {
+      abilityProficiency[entry.key]?.text = entry.value;
+    }
+
+    final bonuses = (config['otherBonuses'] as Map?)?.cast<String, String>() ?? {};
+    for (final entry in bonuses.entries) {
+      otherBonusControllers[entry.key]?.text = entry.value;
+    }
+
+    final modes = (config['rollModes'] as Map?)?.cast<String, String>() ?? {};
+    for (final entry in modes.entries) {
+      rollModes[entry.key] = RollMode.fromString(entry.value);
+    }
+
+    final extras = (config['abilityExtraDiceConfigs'] as Map?)?.cast<String, List>() ?? {};
+    for (final entry in extras.entries) {
+      abilityExtraDiceConfigs[entry.key] = (entry.value).map((e) {
+        final m = e as Map<String, dynamic>;
+        return (count: m['count'] as int, sides: m['sides'] as int);
+      }).toList();
+    }
+
+    // Clear roll results since config changed
+    abilityRollResults.clear();
     notifyListeners();
   }
 

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart';
+import 'package:alices_fateful_dice/models/preset.dart';
 
 /// Centralised persistence layer using SharedPreferences.
 ///
@@ -218,5 +219,50 @@ class PersistenceService {
     final name = _prefs.getString(_themeMode);
     if (name == null) return null;
     return ThemeMode.values.where((m) => m.name == name).firstOrNull;
+  }
+
+  // ── Presets ──────────────────────────────────────────────
+
+  static const _presets = 'presets';
+
+  void savePresets(List<RollPreset> presets) {
+    _setJson(_presets, presets.map((p) => p.toJson()).toList());
+  }
+
+  List<RollPreset> loadPresets() {
+    return _getJson(
+          _presets,
+          (d) => (d as List)
+              .map((e) => RollPreset.fromJson(e as Map<String, dynamic>))
+              .toList(),
+        ) ??
+        <RollPreset>[];
+  }
+
+  List<RollPreset> loadPresetsByType(PresetType type) {
+    return loadPresets().where((p) => p.type == type).toList();
+  }
+
+  /// Returns presets of the given type with their global indices.
+  List<({int globalIndex, RollPreset preset})> loadPresetsWithIndicesByType(PresetType type) {
+    final all = loadPresets();
+    return [
+      for (int i = 0; i < all.length; i++)
+        if (all[i].type == type) (globalIndex: i, preset: all[i]),
+    ];
+  }
+
+  void addPreset(RollPreset preset) {
+    final presets = loadPresets();
+    presets.add(preset);
+    savePresets(presets);
+  }
+
+  void deletePreset(int index) {
+    final presets = loadPresets();
+    if (index >= 0 && index < presets.length) {
+      presets.removeAt(index);
+      savePresets(presets);
+    }
   }
 }

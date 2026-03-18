@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:alices_fateful_dice/models/preset.dart';
 import 'package:alices_fateful_dice/services/audio_service.dart';
+import 'package:alices_fateful_dice/services/persistence_service.dart';
+import 'package:alices_fateful_dice/widgets/preset_dialog.dart';
 import 'package:alices_fateful_dice/widgets/ui_elements.dart' as ui_elements;
 import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
 import 'package:alices_fateful_dice/state/any_dice_state.dart';
@@ -27,6 +30,24 @@ class AnyDicePage extends StatelessWidget {
           ),
         ),
         
+        // Preset buttons
+        PresetButtonRow(
+          onSave: () async {
+            final persistence = context.read<PersistenceService>();
+            final name = await showSavePresetDialog(context);
+            if (name == null) return;
+            final preset = appState.buildCustomDicePreset(name);
+            persistence.addPreset(preset);
+          },
+          onLoad: () async {
+            final persistence = context.read<PersistenceService>();
+            final preset = await showLoadPresetDialog(
+              context, persistence, PresetType.customDice);
+            if (preset == null) return;
+            appState.loadDicePreset(preset);
+          },
+        ),
+
         // Scrollable content below
         Expanded(
           child: SingleChildScrollView(

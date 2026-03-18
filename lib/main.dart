@@ -44,6 +44,7 @@ class DiceApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        Provider<PersistenceService>.value(value: persistence),
         ChangeNotifierProvider(create: (context) => ThemeService()..initPersistence(persistence)),
         ChangeNotifierProvider(create: (context) => AudioService()..initPersistence(persistence)),
         ChangeNotifierProvider(create: (context) => AnyDiceState()..initPersistence(persistence)),

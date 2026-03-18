@@ -1,3 +1,4 @@
+import 'package:alices_fateful_dice/models/preset.dart';
 import 'package:alices_fateful_dice/services/persistence_service.dart';
 import 'package:flutter/material.dart';
 import 'dart:math';
@@ -140,6 +141,29 @@ class AnyDiceState extends ChangeNotifier {
     extraDiceConfigs.clear();
     extraDiceResults.clear();
     totalResult = null;
+    notifyListeners();
+  }
+
+  /// Build a custom dice preset from current configuration.
+  RollPreset buildCustomDicePreset(String name) {
+    return RollPreset.customDice(
+      name: name,
+      diceConfigs: extraDiceConfigs
+          .map((c) => {'count': c.count, 'sides': c.sides})
+          .toList(),
+    );
+  }
+
+  /// Apply a custom dice preset.
+  void loadDicePreset(RollPreset preset) {
+    final configs = (preset.config['diceConfigs'] as List?) ?? [];
+    extraDiceConfigs.clear();
+    extraDiceResults.clear();
+    totalResult = null;
+    for (final c in configs) {
+      final m = c as Map<String, dynamic>;
+      extraDiceConfigs.add((count: m['count'] as int, sides: m['sides'] as int));
+    }
     notifyListeners();
   }
 

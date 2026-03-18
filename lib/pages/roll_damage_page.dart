@@ -5,8 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'dart:math';
 import 'package:alices_fateful_dice/constants/enums.dart';
+import 'package:alices_fateful_dice/models/preset.dart';
 import 'package:alices_fateful_dice/services/audio_service.dart';
+import 'package:alices_fateful_dice/services/persistence_service.dart';
 import 'package:alices_fateful_dice/state/dnd_state.dart';
+import 'package:alices_fateful_dice/widgets/preset_dialog.dart';
 import 'package:alices_fateful_dice/widgets/roll_damage_displays.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
 import 'package:alices_fateful_dice/widgets/ui_elements.dart' as ui_elements;
@@ -61,6 +64,51 @@ class RollDamagePageState extends State<RollDamagePage> {
                     title: "Roll Damage",
                   ),
                   const SizedBox(height: 12),
+
+                  // Preset buttons
+                  PresetButtonRow(
+                    onSave: () async {
+                      final persistence = context.read<PersistenceService>();
+                      final name = await showSavePresetDialog(context);
+                      if (name == null) return;
+                      final preset = RollPreset.dndDamage(
+                        name: name,
+                        dieSides: _selectedDie.sides,
+                        diceCount: int.tryParse(_diceCountController.text) ?? 1,
+                        abilityMod: int.tryParse(_abilityModController.text) ?? 0,
+                        otherBonus: int.tryParse(_otherModController.text) ?? 0,
+                        extraDiceConfigs: appState.damageExtraDiceConfigs
+                            .map((c) => {'count': c.count, 'sides': c.sides})
+                            .toList(),
+                      );
+                      persistence.addPreset(preset);
+                    },
+                    onLoad: () async {
+                      final persistence = context.read<PersistenceService>();
+                      final preset = await showLoadPresetDialog(
+                        context, persistence, PresetType.dndDamage);
+                      if (preset == null) return;
+                      final config = preset.config;
+                      setState(() {
+                        _selectedDie = DieType.fromSides(config['dieSides'] as int) ?? DieType.d6;
+                        _diceCountController.text = '${config['diceCount'] ?? 1}';
+                        _abilityModController.text = '${config['abilityMod'] ?? 0}';
+                        _otherModController.text = '${config['otherBonus'] ?? 0}';
+                      });
+                      final extras = (config['extraDiceConfigs'] as List?) ?? [];
+                      appState.clearDamageExtraDice();
+                      for (final e in extras) {
+                        final m = e as Map<String, dynamic>;
+                        appState.addDamageExtraDie();
+                        appState.updateDamageExtraDie(
+                          appState.damageExtraDiceConfigs.length - 1,
+                          count: m['count'] as int,
+                          sides: m['sides'] as int,
+                        );
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 4),
 
                   // Dice Selection Card
                   Card(

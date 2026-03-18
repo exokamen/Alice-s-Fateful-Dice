@@ -4,6 +4,9 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'package:alices_fateful_dice/constants/enums.dart';
+import 'package:alices_fateful_dice/models/preset.dart';
+import 'package:alices_fateful_dice/services/persistence_service.dart';
+import 'package:alices_fateful_dice/widgets/preset_dialog.dart';
 import 'package:alices_fateful_dice/widgets/roll_skill_checks_widgets.dart';
 import 'package:alices_fateful_dice/state/dnd_state.dart';
 import 'package:alices_fateful_dice/widgets/ui_elements.dart' as ui_elements;
@@ -241,6 +244,23 @@ class RollAbilityChecksPage extends StatelessWidget {
                 ),
                 title: "Ability Checks\nSaving Throws",
               ),
+            ),
+            // Preset buttons
+            PresetButtonRow(
+              onSave: () async {
+                final persistence = context.read<PersistenceService>();
+                final name = await showSavePresetDialog(context);
+                if (name == null) return;
+                final preset = appState.buildCharacterPreset(name);
+                persistence.addPreset(preset);
+              },
+              onLoad: () async {
+                final persistence = context.read<PersistenceService>();
+                final preset = await showLoadPresetDialog(
+                  context, persistence, PresetType.dndCharacter);
+                if (preset == null) return;
+                appState.loadCharacterPreset(preset);
+              },
             ),
             // List of ability checks
             Expanded(
