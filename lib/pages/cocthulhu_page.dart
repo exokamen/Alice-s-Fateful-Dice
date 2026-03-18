@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
@@ -170,14 +170,11 @@ class CthulhuPage extends StatelessWidget {
                   Align(
                     alignment: Alignment.centerRight,
                     child: IconButton(
-                      icon: const Icon(Icons.copy, size: 18),
-                      tooltip: 'Copy last roll',
+                      icon: const Icon(Icons.share, size: 18),
+                      tooltip: 'Share last roll',
                       onPressed: () {
                         final text = appState.d100rolls.last.toShareString(dieName: 'D100');
-                        Clipboard.setData(ClipboardData(text: text));
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Copied to clipboard'), duration: Duration(seconds: 1)),
-                        );
+                        Share.share(text);
                       },
                     ),
                   ),

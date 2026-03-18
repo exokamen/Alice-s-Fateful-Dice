@@ -284,40 +284,38 @@ or animation tools required.
 
 ### 7. Roll result sharing
 
-**Status:** Not started
+**Status:** ✅ Complete
 
-#### Implementation plan
+Uses `share_plus` (v10.1.4) to open the native OS share sheet (WhatsApp, Signal, clipboard, etc.).
 
-**Step 1 — Add `share_plus` dependency**
-- Add `share_plus: ^9.0.0` to `pubspec.yaml`
-- Alternatively, use `Clipboard.setData()` (built-in) for a simpler copy-to-clipboard approach
+#### What was implemented
 
-**Step 2 — Add `toShareString()` methods to roll data classes**
-- `RollInfo.toShareString()`:
-  - Normal: `"D20: 17"`
-  - Advantage: `"D20 Advantage: 17 (rolled 17, 8)"`
-  - With extras: `"D20: 17 + 1d6(4) = 21"`
-- `RollInfoDaggerheart.toShareString()`:
-  - `"Daggerheart: Hope 8, Fear 5 → Hope! (with advantage D6: +3, total: 11)"`
-- `RollDnDDamage.toShareString()`:
-  - `"Damage: 2d8(5,3) + 4 STR + 2 bonus = 14"`
+- Added `share_plus: ^10.1.4` dependency
+- Added `toShareString()` methods to `RollInfo`, `RollInfoDaggerheart`, `RollDnDDamage` in `lib/widgets/dice.dart`
+- Added `extraDiceDetails` field to `RollInfo` to include dice type info (e.g. "1d4", "2d8") in share strings
+- **Share buttons on current roll results** — D20 page, CoC page, Daggerheart page, Roll Damage page, Ability Checks page (per ability), Custom Dice page
+- **Long-press share on history chips** — D20, CoC, Daggerheart, Roll Damage, Custom Dice history grids
+- **Share buttons on stats cards** — D20, CoC, Daggerheart stats
+- Share string examples:
+  - `🎲 D20 (Advantage) + 1d4 + 2d8: rolled 19, 11 → chose 19 + 7 + 2 = 28`
+  - `🎲 Daggerheart: Hope 8, Fear 5 → Hope with Hope! Crit 🌟`
+  - `🎲 Damage: 2d6 + 1d8 + STR 3 + Bonus 1 = 18`
+  - `🎲 Strength (Advantage): rolled 18, 7 → chose 18 + mod 2 + prof 3 = 23`
+  - `🎲 Custom Dice: 2d6 = 8, 1d8 = 5 → Total: 13`
 
-**Step 3 — Add share/copy button to result displays**
-- Small icon button (share or copy icon) next to current roll result
-- On tap: copy `toShareString()` to clipboard, show `SnackBar("Copied to clipboard")`
-- For roll history chips: long-press to copy
-
-**Step 4 — Add share button to stats cards**
-- In D20/D100/Daggerheart stats cards, add "Share session stats" button
-- Format: "Session: 15 rolls, avg 12.3, nat 20s: 2, nat 1s: 1"
-
-#### Files to modify
-- `pubspec.yaml` — add dependency (if using share_plus)
-- `lib/widgets/dice.dart` — add `toShareString()` methods
-- `lib/widgets/d20_checks_widgets.dart` — add copy button near result
-- `lib/widgets/d100_checks_widgets.dart` — same
-- `lib/widgets/daggerheart_stats.dart` — same
-- `lib/widgets/roll_history_grid.dart` — long-press handler
+#### Files modified
+- `pubspec.yaml` — added `share_plus: ^10.1.4`
+- `lib/widgets/dice.dart` — `toShareString()` methods, `extraDiceDetails` field with JSON serialization
+- `lib/pages/d20_checks_page.dart` — share button for last D20 roll
+- `lib/pages/cocthulhu_page.dart` — share button for last CoC roll
+- `lib/pages/roll_ability_checks_page.dart` — per-ability share button
+- `lib/pages/any_dice_page.dart` — share button on total result, long-press on history chips
+- `lib/widgets/daggerheart_main_display.dart` — share button for last Daggerheart roll
+- `lib/widgets/roll_damage_displays.dart` — share buttons for current and history damage rolls
+- `lib/widgets/roll_history_grid.dart` — long-press share via `shareStringBuilder` callback
+- `lib/widgets/d20_checks_widgets.dart` — share button on D20 stats card
+- `lib/widgets/d100_checks_widgets.dart` — share button on CoC stats card
+- `lib/widgets/daggerheart_stats.dart` — share button on Daggerheart stats card
 
 ---
 
@@ -470,14 +468,14 @@ output-localization-file: app_localizations.dart
 
 ## Recommended implementation order
 
-1. **Item 11** — Remove unused `in_app_purchase` (5 min, quick win)
-2. **Item 1** — Persistence (foundation for items 3, 8)
-3. **Item 3** — Theme toggle (uses persistence, high user visibility)
+1. ✅ **Item 11** — Remove unused `in_app_purchase` (5 min, quick win)
+2. ✅ **Item 1** — Persistence (foundation for items 3, 8)
+3. ✅ **Item 3** — Theme toggle (uses persistence, high user visibility)
 4. **Item 12** — Critical hit/fumble indicators (pure UI, no dependencies)
-5. **Item 5** — Dice roll animations (pure Flutter code, big UX impact)
-6. **Item 2** — Sound & haptics (needs sound assets sourced)
-7. **Item 7** — Roll sharing (small scope, useful)
-8. **Item 6** — Accessibility (important but less visible)
+5. ✅ **Item 5** — Dice roll animations (pure Flutter code, big UX impact)
+6. ✅ **Item 2** — Sound & haptics (needs sound assets sourced)
+7. ✅ **Item 7** — Roll sharing (small scope, useful)
+8. ✅ **Item 6** — Accessibility (important but less visible)
 9. **Item 4** — Widget tests (safety net for all the above changes)
 10. **Item 8** — Presets (depends on persistence)
 11. **Item 9** — Localization (only if international audience planned)

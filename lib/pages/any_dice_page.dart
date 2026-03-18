@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:alices_fateful_dice/services/audio_service.dart';
 import 'package:alices_fateful_dice/widgets/ui_elements.dart' as ui_elements;
 import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
@@ -78,6 +79,17 @@ class AnyDicePage extends StatelessWidget {
                               .map((d) => '${d.rolls.length}d${d.sides} = ${d.total}')
                               .join(', '),
                             textAlign: TextAlign.center,
+                            ),
+                            trailing: IconButton(
+                              icon: const Icon(Icons.share, size: 20),
+                              tooltip: 'Share result',
+                              onPressed: () {
+                                final breakdown = appState.extraDiceResults
+                                    .map((d) => '${d.rolls.length}d${d.sides} = ${d.total}')
+                                    .join(', ');
+                                final text = '\u{1F3B2} Custom Dice: $breakdown \u2192 Total: ${appState.totalResult}';
+                                Share.share(text);
+                              },
                             ),
                           ),
                         ],
@@ -180,22 +192,28 @@ class AnyDicePage extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 4.0),
                   child: Tooltip(
                     message: diceBreakdown,
-                    child: Card(
-                      margin: EdgeInsets.zero,
-                      child: ListTile(
-                        dense: true,
-                        title: Text(
-                          'Total: ${roll.total}',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                          textAlign: TextAlign.center,
-                        ),
-                        subtitle: Text(
-                          roll.diceResults
-                              .map((d) => '${d.rolls.length}d${d.sides} = ${d.total}')
-                              .join(', '),
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 11),
-                          overflow: TextOverflow.ellipsis,
+                    child: GestureDetector(
+                      onLongPress: () {
+                        final text = '\u{1F3B2} Custom Dice: $diceBreakdown \u2192 Total: ${roll.total}';
+                        Share.share(text);
+                      },
+                      child: Card(
+                        margin: EdgeInsets.zero,
+                        child: ListTile(
+                          dense: true,
+                          title: Text(
+                            'Total: ${roll.total}',
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                            textAlign: TextAlign.center,
+                          ),
+                          subtitle: Text(
+                            roll.diceResults
+                                .map((d) => '${d.rolls.length}d${d.sides} = ${d.total}')
+                                .join(', '),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(fontSize: 11),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ),
                     ),

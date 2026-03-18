@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:alices_fateful_dice/state/dagger_state.dart';
 
 /// Displays statistics for Daggerheart rolls including means, crit count,
@@ -61,16 +61,13 @@ class DaggerheartRollStatsCard extends StatelessWidget {
                 child: Align(
                   alignment: Alignment.centerRight,
                   child: IconButton(
-                    icon: const Icon(Icons.copy, size: 16),
-                    tooltip: 'Copy stats',
+                    icon: const Icon(Icons.share, size: 16),
+                    tooltip: 'Share stats',
                     onPressed: () {
                       final text = '\u2694\uFE0F Daggerheart Session: ${nonNullRolls.length} rolls, '
                           'avg Hope $meanHope, avg Fear $meanFear, avg total $meanTotal, '
                           'crits: $critCount, Hope $hopePercent%, Fear $fearPercent%';
-                      Clipboard.setData(ClipboardData(text: text));
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Stats copied to clipboard'), duration: Duration(seconds: 1)),
-                      );
+                      Share.share(text);
                     },
                   ),
                 ),

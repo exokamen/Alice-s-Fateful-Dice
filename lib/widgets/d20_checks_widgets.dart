@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:alices_fateful_dice/services/audio_service.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
@@ -71,18 +71,15 @@ class RollStatsCard extends StatelessWidget {
               ),
               if (appState.d20rolls.isNotEmpty)
                 IconButton(
-                  icon: const Icon(Icons.copy, size: 16),
-                  tooltip: 'Copy stats',
+                  icon: const Icon(Icons.share, size: 16),
+                  tooltip: 'Share stats',
                   onPressed: () {
                     final nat1s = appState.d20rolls.where((r) => r.value == 1).length;
                     final nat20s = appState.d20rolls.where((r) => r.value == 20).length;
                     final text = '\u{1F3B2} D20 Session: ${appState.d20rolls.length} rolls, '
                         'avg $meanRoll \u00B1 $stdRoll, '
                         'nat 20s: $nat20s, nat 1s: $nat1s';
-                    Clipboard.setData(ClipboardData(text: text));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Stats copied to clipboard'), duration: Duration(seconds: 1)),
-                    );
+                    Share.share(text);
                   },
                 ),
             ],

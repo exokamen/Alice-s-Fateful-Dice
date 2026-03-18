@@ -11,7 +11,7 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 import 'dart:math' show min;
 
 /// Configuration for the roll history grid layout.
@@ -168,13 +168,7 @@ class RollHistoryGrid<T> extends StatelessWidget {
                       child: GestureDetector(
                         onLongPress: (!isEmpty && shareStringBuilder != null)
                             ? () {
-                                Clipboard.setData(ClipboardData(text: shareStringBuilder!(roll as T)));
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Copied to clipboard'),
-                                    duration: Duration(seconds: 1),
-                                  ),
-                                );
+                                Share.share(shareStringBuilder!(roll as T));
                               }
                             : null,
                         child: Chip(

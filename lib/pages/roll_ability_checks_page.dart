@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import 'package:alices_fateful_dice/constants/enums.dart';
 import 'package:alices_fateful_dice/widgets/roll_skill_checks_widgets.dart';
@@ -79,6 +80,41 @@ class RollAbilityChecksPage extends StatelessWidget {
                     ],
                   ),
                 ),
+                // Share button (visible when result exists)
+                if (rollResult != null)
+                  IconButton(
+                    icon: const Icon(Icons.share, size: 20),
+                    tooltip: 'Share result',
+                    onPressed: () {
+                      final result = rollResult;
+                      int? chosen;
+                      if (result.mode == RollMode.advantage || result.mode == RollMode.disadvantage) {
+                        chosen = result.rolls[2];
+                      } else {
+                        chosen = result.rolls.isNotEmpty ? result.rolls.last : null;
+                      }
+                      if (chosen == null) return;
+                      final total = chosen + modifier + proficiency + other;
+                      final extraSum = result.extraDiceSum ?? 0;
+                      final grandTotal = total + extraSum;
+                      final modePart = result.mode == RollMode.advantage
+                          ? ' (Advantage)'
+                          : result.mode == RollMode.disadvantage
+                              ? ' (Disadvantage)'
+                              : '';
+                      final rollsPart = result.mode != RollMode.normal
+                          ? 'rolled ${result.rolls[0]}, ${result.rolls[1]} → chose $chosen'
+                          : 'rolled $chosen';
+                      final bonusParts = <String>[];
+                      if (modifier != 0) bonusParts.add('mod $modifier');
+                      if (proficiency != 0) bonusParts.add('prof $proficiency');
+                      if (other != 0) bonusParts.add('other $other');
+                      if (extraSum > 0) bonusParts.add('extra dice +$extraSum');
+                      final bonusStr = bonusParts.isNotEmpty ? ' + ${bonusParts.join(' + ')}' : '';
+                      final text = '\u{1F3B2} $ability$modePart: $rollsPart$bonusStr = $grandTotal';
+                      Share.share(text);
+                    },
+                  ),
                 // Right side: roll button (centered vertically)
                 DieRollButton(
                   rollResult: rollResult,

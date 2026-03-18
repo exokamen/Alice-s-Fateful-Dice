@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
 import 'package:alices_fateful_dice/widgets/ui_elements.dart' as ui_elements;
 import 'package:alices_fateful_dice/widgets/roll_history_grid.dart';
@@ -57,14 +57,11 @@ class DisplayD12HopeFear extends StatelessWidget {
                   Align(
                     alignment: Alignment.centerRight,
                     child: IconButton(
-                      icon: const Icon(Icons.copy, size: 18),
-                      tooltip: 'Copy last roll',
+                      icon: const Icon(Icons.share, size: 18),
+                      tooltip: 'Share last roll',
                       onPressed: () {
                         final text = appState.d12rollsHopeFear.last.toShareString();
-                        Clipboard.setData(ClipboardData(text: text));
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Copied to clipboard'), duration: Duration(seconds: 1)),
-                        );
+                        Share.share(text);
                       },
                     ),
                   ),
