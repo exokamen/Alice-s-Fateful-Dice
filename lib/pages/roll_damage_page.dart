@@ -78,7 +78,7 @@ class RollDamagePageState extends State<RollDamagePage> {
                         abilityMod: int.tryParse(_abilityModController.text) ?? 0,
                         otherBonus: int.tryParse(_otherModController.text) ?? 0,
                         extraDiceConfigs: appState.damageExtraDiceConfigs
-                            .map((c) => {'count': c.count, 'sides': c.sides})
+                            .map((c) => c.toJson())
                             .toList(),
                       );
                       persistence.addPreset(preset);
@@ -104,6 +104,7 @@ class RollDamagePageState extends State<RollDamagePage> {
                           appState.damageExtraDiceConfigs.length - 1,
                           count: m['count'] as int,
                           sides: m['sides'] as int,
+                          isAddition: m['isAddition'] is bool ? m['isAddition'] as bool : (m['isAddition'] == null ? true : m['isAddition'].toString() == 'true'),
                         );
                       }
                     },
@@ -261,10 +262,10 @@ class RollDamagePageState extends State<RollDamagePage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           ui_elements.ExtraDiceSection(
-                            diceConfigs: appState.damageExtraDiceConfigs.map((config) => dice.DiceConfig(count: config.count, sides: config.sides)).toList(),
+                            diceConfigs: appState.damageExtraDiceConfigs,
                             diceResults: appState.currentDamageRoll?.extraDiceResults ?? [],
-                            onUpdateDie: (index, {count, sides}) {
-                              appState.updateDamageExtraDie(index, count: count, sides: sides);
+                            onUpdateDie: (index, {count, sides, isAddition}) {
+                              appState.updateDamageExtraDie(index, count: count, sides: sides, isAddition: isAddition);
                             },
                             onRemoveDie: (index) {
                               appState.removeDamageExtraDie(index);
@@ -317,16 +318,16 @@ class RollDamagePageState extends State<RollDamagePage> {
     final rolls = List.generate(count, (_) => Random().nextInt(_selectedDie.sides) + 1);
     final diceRoll = rolls.fold(0, (a, b) => a + b).toInt();
     
-    // Roll extra dice and track results
+    // Roll extra dice and track results (respect add/subtract)
     final extraResults = <dice.DiceResult>[];
     for (final config in appState.damageExtraDiceConfigs) {
       final extraRolls = List.generate(config.count, (_) => Random().nextInt(config.sides) + 1);
       final total = extraRolls.fold(0, (a, b) => a + b);
-      extraResults.add(dice.DiceResult(sides: config.sides, rolls: extraRolls, total: total));
+      extraResults.add(dice.DiceResult(sides: config.sides, rolls: extraRolls, total: config.isAddition ? total : -total));
     }
     final extraDiceTotal = extraResults.fold(0, (sum, r) => sum + r.total);
     
-    // Calculate total including extra dice
+    // Calculate total including extra dice (add/subtract)
     final total = abilityMod + otherMod + diceRoll + extraDiceTotal;
 
     final damageRoll = dice.RollDnDDamage(

@@ -61,11 +61,11 @@ class PersistenceService {
     required Map<String, String> abilityValues,
     required Map<String, String> proficiencyValues,
     required Map<String, String> otherBonusValues,
-    required List<({int count, int sides})> extraDiceConfigs,
-    required List<({int count, int sides})> damageExtraDiceConfigs,
+    required List<DiceConfig> extraDiceConfigs,
+    required List<DiceConfig> damageExtraDiceConfigs,
     required List<RollDnDDamage> damageRolls,
     required Map<String, String> rollModes,
-    required Map<String, List<({int count, int sides})>> abilityExtraDiceConfigs,
+    required Map<String, List<DiceConfig>> abilityExtraDiceConfigs,
   }) {
     _setJson(_dndD20Rolls, d20rolls.map((r) => r.toJson()).toList());
     _prefs.setInt(_dndCurrentDieIndex, currentDieAssetIndex);
@@ -73,12 +73,12 @@ class PersistenceService {
     _setJson(_dndAbilityControllers, abilityValues);
     _setJson(_dndProficiencyControllers, proficiencyValues);
     _setJson(_dndOtherBonusControllers, otherBonusValues);
-    _setJson(_dndExtraDiceConfigs, extraDiceConfigs.map((c) => {'count': c.count, 'sides': c.sides}).toList());
-    _setJson(_dndDamageExtraDiceConfigs, damageExtraDiceConfigs.map((c) => {'count': c.count, 'sides': c.sides}).toList());
+    _setJson(_dndExtraDiceConfigs, extraDiceConfigs.map((c) => c.toJson()).toList());
+    _setJson(_dndDamageExtraDiceConfigs, damageExtraDiceConfigs.map((c) => c.toJson()).toList());
     _setJson(_dndDamageRolls, damageRolls.map((r) => r.toJson()).toList());
     _setJson(_dndRollModes, rollModes);
     _setJson(_dndAbilityExtraDiceConfigs, abilityExtraDiceConfigs.map(
-      (k, v) => MapEntry(k, v.map((c) => {'count': c.count, 'sides': c.sides}).toList()),
+      (k, v) => MapEntry(k, v.map((c) => c.toJson()).toList()),
     ));
   }
 
@@ -93,20 +93,11 @@ class PersistenceService {
       'abilityValues': _getJson(_dndAbilityControllers, (d) => (d as Map<String, dynamic>).map((k, v) => MapEntry(k, v as String))) ?? <String, String>{},
       'proficiencyValues': _getJson(_dndProficiencyControllers, (d) => (d as Map<String, dynamic>).map((k, v) => MapEntry(k, v as String))) ?? <String, String>{},
       'otherBonusValues': _getJson(_dndOtherBonusControllers, (d) => (d as Map<String, dynamic>).map((k, v) => MapEntry(k, v as String))) ?? <String, String>{},
-      'extraDiceConfigs': _getJson(_dndExtraDiceConfigs, (d) => (d as List).map((e) {
-        final m = e as Map<String, dynamic>;
-        return (count: m['count'] as int, sides: m['sides'] as int);
-      }).toList()) ?? <({int count, int sides})>[],
-      'damageExtraDiceConfigs': _getJson(_dndDamageExtraDiceConfigs, (d) => (d as List).map((e) {
-        final m = e as Map<String, dynamic>;
-        return (count: m['count'] as int, sides: m['sides'] as int);
-      }).toList()) ?? <({int count, int sides})>[],
+      'extraDiceConfigs': _getJson(_dndExtraDiceConfigs, (d) => (d as List).map((e) => DiceConfig.fromJson(e as Map<String, dynamic>)).toList()) ?? <DiceConfig>[],
+      'damageExtraDiceConfigs': _getJson(_dndDamageExtraDiceConfigs, (d) => (d as List).map((e) => DiceConfig.fromJson(e as Map<String, dynamic>)).toList()) ?? <DiceConfig>[],
       'damageRolls': _getJson(_dndDamageRolls, (d) => (d as List).map((e) => RollDnDDamage.fromJson(e as Map<String, dynamic>)).toList()) ?? <RollDnDDamage>[],
       'rollModes': _getJson(_dndRollModes, (d) => (d as Map<String, dynamic>).map((k, v) => MapEntry(k, v as String))) ?? <String, String>{},
-      'abilityExtraDiceConfigs': _getJson(_dndAbilityExtraDiceConfigs, (d) => (d as Map<String, dynamic>).map((k, v) => MapEntry(k, (v as List).map((e) {
-        final m = e as Map<String, dynamic>;
-        return (count: m['count'] as int, sides: m['sides'] as int);
-      }).toList()))) ?? <String, List<({int count, int sides})>>{},
+      'abilityExtraDiceConfigs': _getJson(_dndAbilityExtraDiceConfigs, (d) => (d as Map<String, dynamic>).map((k, v) => MapEntry(k, (v as List).map((e) => DiceConfig.fromJson(e as Map<String, dynamic>)).toList()))) ?? <String, List<DiceConfig>>{},
     };
   }
 
@@ -151,10 +142,10 @@ class PersistenceService {
   // ── AnyDice ──────────────────────────────────────────────
 
   void saveAnyDiceState({
-    required List<({int count, int sides})> configs,
+    required List<DiceConfig> configs,
     required List<({int total, List<({int sides, List<int> rolls, int total})> diceResults})> history,
   }) {
-    _setJson(_anyDiceConfigs, configs.map((c) => {'count': c.count, 'sides': c.sides}).toList());
+    _setJson(_anyDiceConfigs, configs.map((c) => c.toJson()).toList());
     _setJson(_anyDiceHistory, history.map((h) => {
       'total': h.total,
       'diceResults': h.diceResults.map((r) => {'sides': r.sides, 'rolls': r.rolls, 'total': r.total}).toList(),
@@ -165,10 +156,7 @@ class PersistenceService {
     if (!_prefs.containsKey(_anyDiceConfigs)) return null;
 
     return {
-      'configs': _getJson(_anyDiceConfigs, (d) => (d as List).map((e) {
-        final m = e as Map<String, dynamic>;
-        return (count: m['count'] as int, sides: m['sides'] as int);
-      }).toList()) ?? <({int count, int sides})>[],
+      'configs': _getJson(_anyDiceConfigs, (d) => (d as List).map((e) => DiceConfig.fromJson(e as Map<String, dynamic>)).toList()) ?? <DiceConfig>[],
       'history': _getJson(_anyDiceHistory, (d) => (d as List).map((e) {
         final m = e as Map<String, dynamic>;
         return (

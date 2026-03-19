@@ -181,13 +181,11 @@ class D20ChecksPage extends StatelessWidget {
 
                 // Extra dice section (Add die button and configurable rows)
                 ui_elements.ExtraDiceSection(
-                  diceConfigs: appState.extraDiceConfigs
-                      .map((c) => dice.DiceConfig(count: c.count, sides: c.sides))
-                      .toList(),
+                  diceConfigs: appState.extraDiceConfigs,
                   diceResults: appState.extraDiceResults
                       .map((r) => dice.DiceResult(sides: r.sides, rolls: r.rolls, total: r.total))
                       .toList(),
-                  onUpdateDie: (index, {count, sides}) => appState.updateExtraDie(index, count: count, sides: sides),
+                  onUpdateDie: (index, {count, sides, isAddition}) => appState.updateExtraDie(index, count: count, sides: sides, isAddition: isAddition),
                   onRemoveDie: (index) => appState.removeExtraDie(index),
                   onAddDie: () => appState.addExtraDie(),
                 ),
@@ -299,15 +297,34 @@ class D20ChecksPage extends StatelessWidget {
         final extraSum = roll.extraDiceSum ?? 0;
         final totalWithExtras = (roll.value ?? 0) + extraSum;
         
-        // Format extra dice string
+        // Format extra dice string with correct sign and math
         String extrasStr = '';
-        if (hasExtras) {
-          final extrasList = roll.extraDiceTotals!.map((e) => '+ $e').toList();
+        int signedSum = roll.value ?? 0;
+        if (hasExtras && roll.extraDiceDetails != null) {
+          final extrasList = <String>[];
+          for (var i = 0; i < roll.extraDiceDetails!.length; i++) {
+            final detail = roll.extraDiceDetails![i];
+            // Try to get isAddition from the config if available
+            bool isAddition = true;
+            if (appState.extraDiceConfigs.length > i) {
+              isAddition = appState.extraDiceConfigs[i].isAddition;
+            }
+            final absVal = detail.total.abs();
+            extrasList.add('${isAddition ? '+' : '-'} $absVal');
+            signedSum += isAddition ? absVal : -absVal;
+          }
           extrasStr = extrasList.length > 2 ? ' + ...' : ' ${extrasList.join(' ')}';
         }
-        
-        final tooltip = hasExtras 
-            ? 'Extras: ${roll.extraDiceTotals!.map((e) => '+ $e').join(', ')} = $totalWithExtras'
+        final tooltip = hasExtras && roll.extraDiceDetails != null
+            ? 'Extras: ${roll.extraDiceDetails!.asMap().entries.map((entry) {
+                final i = entry.key;
+                final detail = entry.value;
+                bool isAddition = true;
+                if (appState.extraDiceConfigs.length > i) {
+                  isAddition = appState.extraDiceConfigs[i].isAddition;
+                }
+                return '${isAddition ? '+' : '-'} ${detail.total.abs()}';
+              }).join(', ')} = $signedSum'
             : '';
         
         return Tooltip(
@@ -315,11 +332,11 @@ class D20ChecksPage extends StatelessWidget {
           child: SizedBox(
             height: 20,
             child: Center(
-              child: roll.advantage == null
+                child: roll.advantage == null
                   ? Text(
-                      hasExtras 
-                          ? '${roll.value}$extrasStr = $totalWithExtras'
-                          : roll.value?.toString() ?? '',
+                    hasExtras 
+                      ? '${roll.value}$extrasStr = $signedSum'
+                      : roll.value?.toString() ?? '',
                       style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: textColor),
                       overflow: TextOverflow.ellipsis,
                     )
@@ -333,7 +350,7 @@ class D20ChecksPage extends StatelessWidget {
                           _buildRollBox(context, roll.roll2, roll.roll2 == roll.chosen, roll.advantage, textColor),
                           if (hasExtras) ...[
                             Text(extrasStr, style: TextStyle(fontSize: 11, color: textColor)),
-                            Text(' = $totalWithExtras', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: textColor)),
+                            Text(' = $signedSum', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: textColor)),
                           ],
                         ],
                       ),

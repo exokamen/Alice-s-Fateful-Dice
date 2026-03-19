@@ -56,13 +56,11 @@ class AnyDicePage extends StatelessWidget {
               children: [
                 // Extra dice section
                 ui_elements.ExtraDiceSection(
-                  diceConfigs: appState.extraDiceConfigs
-                      .map((c) => dice.DiceConfig(count: c.count, sides: c.sides))
-                      .toList(),
+                  diceConfigs: appState.extraDiceConfigs,
                   diceResults: appState.extraDiceResults
                       .map((r) => dice.DiceResult(sides: r.sides, rolls: r.rolls, total: r.total))
                       .toList(),
-                  onUpdateDie: (index, {count, sides}) => appState.updateExtraDie(index, count: count, sides: sides),
+                  onUpdateDie: (index, {count, sides, isAddition}) => appState.updateExtraDie(index, count: count, sides: sides, isAddition: isAddition),
                   onRemoveDie: (index) => appState.removeExtraDie(index),
                   onAddDie: () => appState.addExtraDie(),
                   onRollDie: (index) => appState.rollSingleDie(index),

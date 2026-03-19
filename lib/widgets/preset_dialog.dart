@@ -15,7 +15,7 @@ Future<String?> showSavePresetDialog(BuildContext context) {
         autofocus: true,
         decoration: const InputDecoration(
           labelText: 'Preset name',
-          hintText: 'e.g. Fireball, Gandalf',
+          hintText: 'e.g. Fireball, Alice',
           border: OutlineInputBorder(),
         ),
         onSubmitted: (value) {

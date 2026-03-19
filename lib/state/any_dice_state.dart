@@ -1,5 +1,6 @@
 import 'package:alices_fateful_dice/models/preset.dart';
 import 'package:alices_fateful_dice/services/persistence_service.dart';
+import 'package:alices_fateful_dice/widgets/dice.dart';
 import 'package:flutter/material.dart';
 import 'dart:math';
 
@@ -22,9 +23,9 @@ class AnyDiceState extends ChangeNotifier {
     _loadFromStorage();
   }
 
-  /// Dice configurations: list of (count, sides) pairs.
-  /// Example: [(2, 6), (1, 8)] means 2d6 + 1d8.
-  var extraDiceConfigs = <({int count, int sides})>[];
+  /// Dice configurations: list of DiceConfig (count, sides, isAddition).
+  /// Example: [DiceConfig(count: 2, sides: 6), ...]
+  var extraDiceConfigs = <DiceConfig>[];
   
   /// Results from the last roll: list of (sides, rolls, total).
   var extraDiceResults = <({int sides, List<int> rolls, int total})>[];
@@ -39,19 +40,20 @@ class AnyDiceState extends ChangeNotifier {
   /// History of rolls (last 10), each containing total and individual dice results.
   var rollHistory = <({int total, List<({int sides, List<int> rolls, int total})> diceResults})>[];
 
-  /// Adds a new die configuration (defaults to 1d6).
+  /// Adds a new die configuration (defaults to 1d6, addition).
   void addExtraDie() {
-    extraDiceConfigs.add((count: 1, sides: 6));
+    extraDiceConfigs.add(const DiceConfig(count: 1, sides: 6, isAddition: true));
     notifyListeners();
   }
 
-  /// Updates a die's count or sides at the given [index].
-  void updateExtraDie(int index, {int? count, int? sides}) {
+  /// Updates a die's count, sides, or isAddition at the given [index].
+  void updateExtraDie(int index, {int? count, int? sides, bool? isAddition}) {
     if (index >= 0 && index < extraDiceConfigs.length) {
       final current = extraDiceConfigs[index];
-      extraDiceConfigs[index] = (
-        count: count ?? current.count,
-        sides: sides ?? current.sides,
+      extraDiceConfigs[index] = current.copyWith(
+        count: count,
+        sides: sides,
+        isAddition: isAddition,
       );
       notifyListeners();
     }
@@ -82,7 +84,11 @@ class AnyDiceState extends ChangeNotifier {
       final rolls = List.generate(config.count, (_) => random.nextInt(config.sides) + 1);
       final total = rolls.fold<int>(0, (sum, roll) => sum + roll);
       extraDiceResults.add((sides: config.sides, rolls: rolls, total: total));
-      grandTotal += total;
+      if (config.isAddition) {
+        grandTotal += total;
+      } else {
+        grandTotal -= total;
+      }
     }
 
     totalResult = grandTotal;
@@ -148,9 +154,7 @@ class AnyDiceState extends ChangeNotifier {
   RollPreset buildCustomDicePreset(String name) {
     return RollPreset.customDice(
       name: name,
-      diceConfigs: extraDiceConfigs
-          .map((c) => {'count': c.count, 'sides': c.sides})
-          .toList(),
+      diceConfigs: extraDiceConfigs.map((c) => c.toJson()).toList(),
     );
   }
 
@@ -162,7 +166,7 @@ class AnyDiceState extends ChangeNotifier {
     totalResult = null;
     for (final c in configs) {
       final m = c as Map<String, dynamic>;
-      extraDiceConfigs.add((count: m['count'] as int, sides: m['sides'] as int));
+      extraDiceConfigs.add(DiceConfig.fromJson(m));
     }
     notifyListeners();
   }
@@ -188,7 +192,8 @@ class AnyDiceState extends ChangeNotifier {
     final data = _persistence?.loadAnyDiceState();
     if (data == null) return;
 
-    extraDiceConfigs = data['configs'] as List<({int count, int sides})>;
+    final configsRaw = data['configs'] as List? ?? [];
+    extraDiceConfigs = configsRaw.map((c) => DiceConfig.fromJson(c as Map<String, dynamic>)).toList();
     rollHistory = data['history'] as List<({int total, List<({int sides, List<int> rolls, int total})> diceResults})>;
 
     notifyListeners();

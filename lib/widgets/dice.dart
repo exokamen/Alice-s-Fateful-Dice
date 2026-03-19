@@ -303,15 +303,45 @@ class RollDnDDamage {
 class DiceConfig {
   final int count;
   final int sides;
-  
-  const DiceConfig({required this.count, required this.sides});
+  final bool isAddition;
 
-  Map<String, dynamic> toJson() => {'count': count, 'sides': sides};
+  const DiceConfig({
+    required this.count,
+    required this.sides,
+    this.isAddition = true,
+  });
+
+  DiceConfig copyWith({int? count, int? sides, bool? isAddition}) => DiceConfig(
+    count: count ?? this.count,
+    sides: sides ?? this.sides,
+    isAddition: isAddition ?? this.isAddition,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'count': count,
+    'sides': sides,
+    'isAddition': isAddition,
+  };
 
   factory DiceConfig.fromJson(Map<String, dynamic> json) => DiceConfig(
     count: json['count'] as int,
     sides: json['sides'] as int,
+    isAddition: json['isAddition'] is bool
+      ? json['isAddition'] as bool
+      : (json['isAddition'] == null ? true : json['isAddition'].toString() == 'true'),
   );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DiceConfig &&
+          runtimeType == other.runtimeType &&
+          count == other.count &&
+          sides == other.sides &&
+          isAddition == other.isAddition;
+
+  @override
+  int get hashCode => count.hashCode ^ sides.hashCode ^ isAddition.hashCode;
 }
 
 // Generic type for extra dice results

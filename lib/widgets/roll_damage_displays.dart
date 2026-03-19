@@ -128,55 +128,72 @@ class CurrentDamageRoll extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              // Extra dice results
+                              // Extra dice results with correct sign and math
                               if (currentDamageRoll.extraDiceResults.isNotEmpty) ...[
-                                Text(
-                                  ' + ',
-                                  style: TextStyle(
-                                    fontSize: mainFontSize,
-                                    fontWeight: FontWeight.bold,
-                                    color: textColor,
-                                  ),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(6),
-                                    color: chipColor,
-                                  ),
-                                  child: Text(
-                                    currentDamageRoll.extraDiceTotal.toString(),
+                                ...(() {
+                                  final extrasList = <Widget>[];
+                                  int signedSum = diceSum + currentDamageRoll.abilityMod + currentDamageRoll.otherBonus;
+                                  final appState = this.appState;
+                                  for (var i = 0; i < currentDamageRoll.extraDiceResults.length; i++) {
+                                    final detail = currentDamageRoll.extraDiceResults[i];
+                                    bool isAddition = true;
+                                    if (appState.damageExtraDiceConfigs.length > i) {
+                                      isAddition = appState.damageExtraDiceConfigs[i].isAddition;
+                                    }
+                                    final absVal = detail.total.abs();
+                                    extrasList.add(Text(
+                                      isAddition ? ' + ' : ' - ',
+                                      style: TextStyle(
+                                        fontSize: mainFontSize,
+                                        fontWeight: FontWeight.bold,
+                                        color: textColor,
+                                      ),
+                                    ));
+                                    extrasList.add(Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(6),
+                                        color: chipColor,
+                                      ),
+                                      child: Text(
+                                        absVal.toString(),
+                                        style: TextStyle(
+                                          fontSize: mainFontSize,
+                                          fontWeight: FontWeight.bold,
+                                          color: textColor,
+                                        ),
+                                      ),
+                                    ));
+                                    signedSum += isAddition ? absVal : -absVal;
+                                  }
+                                  // Replace the next = and total with the correct signed sum
+                                  extrasList.add(Text(
+                                    ' = ',
                                     style: TextStyle(
                                       fontSize: mainFontSize,
                                       fontWeight: FontWeight.bold,
-                                      color: textColor,
+                                      color: Colors.white,
                                     ),
-                                  ),
-                                ),
+                                  ));
+                                  extrasList.add(Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(6),
+                                      color: chipColor,
+                                    ),
+                                    child: Text(
+                                      signedSum.toString(),
+                                      style: TextStyle(
+                                        fontSize: mainFontSize,
+                                        fontWeight: FontWeight.bold,
+                                        color: textColor,
+                                      ),
+                                    ),
+                                  ));
+                                  return extrasList;
+                                })(),
                               ],
-                              Text(
-                                ' = ',
-                                style: TextStyle(
-                                  fontSize: mainFontSize,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 2),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(6),
-                                  color: chipColor,
-                                ),
-                                child: Text(
-                                  currentDamageRoll.total.toString(),
-                                  style: TextStyle(
-                                    fontSize: mainFontSize,
-                                    fontWeight: FontWeight.bold,
-                                    color: textColor,
-                                  ),
-                                ),
-                              ),
+                              // ...existing code...
                             ],
                           ),
                         ],
@@ -312,55 +329,68 @@ class Last10DamageRolls extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                                // Extra dice results
+                                // Extra dice results with correct sign and math
                                 if (rollInfo.extraDiceResults.isNotEmpty) ...[
-                                  const Text(
-                                    ' + ',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: textColor,
-                                    ),
-                                  ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(6),
-                                      color: chipColor,
-                                    ),
-                                    child: Text(
-                                      rollInfo.extraDiceTotal.toString(),
+                                  ...(() {
+                                    final extrasList = <Widget>[];
+                                    int signedSum = rollInfo.diceRolls.reduce((a, b) => a + b) + rollInfo.abilityMod + rollInfo.otherBonus;
+                                    final appState = this.appState;
+                                    for (var i = 0; i < rollInfo.extraDiceResults.length; i++) {
+                                      final detail = rollInfo.extraDiceResults[i];
+                                      bool isAddition = true;
+                                      if (appState.damageExtraDiceConfigs.length > i) {
+                                        isAddition = appState.damageExtraDiceConfigs[i].isAddition;
+                                      }
+                                      final absVal = detail.total.abs();
+                                      extrasList.add(Text(
+                                        isAddition ? ' + ' : ' - ',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color: textColor,
+                                        ),
+                                      ));
+                                      extrasList.add(Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(6),
+                                          color: chipColor,
+                                        ),
+                                        child: Text(
+                                          absVal.toString(),
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            color: textColor,
+                                          ),
+                                        ),
+                                      ));
+                                      signedSum += isAddition ? absVal : -absVal;
+                                    }
+                                    // Replace the next = and total with the correct signed sum
+                                    extrasList.add(const Text(
+                                      ' = ',
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
-                                        color: textColor,
+                                        color: Colors.white,
                                       ),
-                                    ),
-                                  ),
+                                    ));
+                                    extrasList.add(Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(6),
+                                        color: chipColor,
+                                      ),
+                                      child: Text(
+                                        signedSum.toString(),
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color: textColor,
+                                        ),
+                                      ),
+                                    ));
+                                    return extrasList;
+                                  })(),
                                 ],
-                                const Text(
-                                  ' = ',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(6),
-                                    color: chipColor,
-                                  ),
-                                  child: Text(
-                                    rollInfo.total.toString(),
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: textColor,
-                                    ),
-                                  ),
-                                ),
+                                // ...existing code...
                               ],
                             ),
                           ),

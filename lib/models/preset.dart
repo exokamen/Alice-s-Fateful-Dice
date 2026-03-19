@@ -98,18 +98,24 @@ class RollPreset {
         final sides = config['dieSides'] ?? 6;
         final abilityMod = config['abilityMod'] ?? 0;
         final otherBonus = config['otherBonus'] ?? 0;
-        final extras = (config['extraDiceConfigs'] as List?)?.length ?? 0;
+        final extras = config['extraDiceConfigs'] as List? ?? [];
         var s = '${count}d$sides';
         if (abilityMod != 0) s += ' + $abilityMod ability';
         if (otherBonus != 0) s += ' + $otherBonus bonus';
-        if (extras > 0) s += ' + $extras extra dice';
+        if (extras.isNotEmpty) {
+          for (final c in extras) {
+            final op = (c['isAddition'] == null || c['isAddition'] == true) ? '+' : '-';
+            s += ' $op${c['count']}d${c['sides']}';
+          }
+        }
         return s;
       case PresetType.customDice:
         final configs = config['diceConfigs'] as List? ?? [];
         if (configs.isEmpty) return 'No dice configured';
         return configs
-            .map((c) => '${c['count']}d${c['sides']}')
-            .join(' + ');
+          .map((c) => "${(c['isAddition'] == null || c['isAddition'] == true) ? '+' : '-'}${c['count']}d${c['sides']}"
+          )
+          .join(' ');
     }
   }
 }

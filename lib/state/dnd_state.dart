@@ -50,9 +50,9 @@ class DnDGameState extends ChangeNotifier {
   /// Current roll mode: true=advantage, false=disadvantage, null=normal.
   bool? showAdvantage = false;
 
-  /// Extra dice configurations: list of (count, sides) pairs.
+  /// Extra dice configurations: list of DiceConfig (with add/subtract toggle).
   /// Used for adding bonus dice like Bardic Inspiration or Sneak Attack.
-  var extraDiceConfigs = <({int count, int sides})>[];
+  var extraDiceConfigs = <DiceConfig>[];
   
   /// Results from rolling extra dice: list of (sides, rolls, total).
   var extraDiceResults = <({int sides, List<int> rolls, int total})>[];
@@ -112,7 +112,7 @@ class DnDGameState extends ChangeNotifier {
   };
 
   /// Extra dice configurations per ability (e.g., Guidance, Bardic Inspiration).
-  final Map<String, List<({int count, int sides})>> abilityExtraDiceConfigs = {
+  final Map<String, List<DiceConfig>> abilityExtraDiceConfigs = {
     for (var item in AbilityOrSkill.displayOrder) item.displayName: [],
   };
   
@@ -122,7 +122,7 @@ class DnDGameState extends ChangeNotifier {
   };
 
   /// Extra dice configs specific to damage rolls.
-  var damageExtraDiceConfigs = <({int count, int sides})>[];
+  var damageExtraDiceConfigs = <DiceConfig>[];
 
   // ========== Methods ==========
 
@@ -221,18 +221,26 @@ class DnDGameState extends ChangeNotifier {
 
   /// Adds a new extra die configuration (defaults to 1d4).
   void addExtraDie() {
-    extraDiceConfigs.add((count: 1, sides: 4));
+    extraDiceConfigs.add(const DiceConfig(count: 1, sides: 4, isAddition: true));
     notifyListeners();
   }
 
   /// Updates an extra die's count or sides at the given [index].
-  void updateExtraDie(int index, {int? count, int? sides}) {
+  void updateExtraDie(int index, {int? count, int? sides, bool? isAddition}) {
     if (index >= 0 && index < extraDiceConfigs.length) {
       final current = extraDiceConfigs[index];
-      extraDiceConfigs[index] = (
-        count: count ?? current.count,
-        sides: sides ?? current.sides,
+      final updated = current.copyWith(
+        count: count,
+        sides: sides,
+        isAddition: isAddition,
       );
+      extraDiceConfigs[index] = updated;
+      // If sides or count changed, clear the result for this die
+      if ((count != null && count != current.count) || (sides != null && sides != current.sides)) {
+        if (index < extraDiceResults.length) {
+          extraDiceResults.removeAt(index);
+        }
+      }
       notifyListeners();
     }
   }
@@ -251,17 +259,25 @@ class DnDGameState extends ChangeNotifier {
 
   /// Adds a new damage-specific extra die (defaults to 1d4).
   void addDamageExtraDie() {
-    damageExtraDiceConfigs.add((count: 1, sides: 4));
+    damageExtraDiceConfigs.add(const DiceConfig(count: 1, sides: 4, isAddition: true));
     notifyListeners();
   }
 
-  void updateDamageExtraDie(int index, {int? count, int? sides}) {
+  void updateDamageExtraDie(int index, {int? count, int? sides, bool? isAddition}) {
     if (index >= 0 && index < damageExtraDiceConfigs.length) {
       final current = damageExtraDiceConfigs[index];
-      damageExtraDiceConfigs[index] = (
-        count: count ?? current.count,
-        sides: sides ?? current.sides,
+      final updated = current.copyWith(
+        count: count,
+        sides: sides,
+        isAddition: isAddition,
       );
+      damageExtraDiceConfigs[index] = updated;
+      // If sides or count changed, clear the result for this die
+      if ((count != null && count != current.count) || (sides != null && sides != current.sides)) {
+        if (currentDamageRoll != null && index < currentDamageRoll!.extraDiceResults.length) {
+          currentDamageRoll!.extraDiceResults.removeAt(index);
+        }
+      }
       notifyListeners();
     }
   }
@@ -342,18 +358,25 @@ class DnDGameState extends ChangeNotifier {
 
   /// Adds an extra die for a specific ability check.
   void addAbilityExtraDie(String abilityName) {
-    abilityExtraDiceConfigs[abilityName]?.add((count: 1, sides: 4));
+    abilityExtraDiceConfigs[abilityName]?.add(const DiceConfig(count: 1, sides: 4, isAddition: true));
     notifyListeners();
   }
 
-  void updateAbilityExtraDie(String abilityName, int index, {int? count, int? sides}) {
+  void updateAbilityExtraDie(String abilityName, int index, {int? count, int? sides, bool? isAddition}) {
     final configs = abilityExtraDiceConfigs[abilityName];
+    final results = abilityExtraDiceResults[abilityName];
     if (configs != null && index >= 0 && index < configs.length) {
       final current = configs[index];
-      configs[index] = (
-        count: count ?? current.count,
-        sides: sides ?? current.sides,
+      final updated = current.copyWith(
+        count: count,
+        sides: sides,
+        isAddition: isAddition,
       );
+      configs[index] = updated;
+      // If sides or count changed, clear the result for this die
+      if (((count != null && count != current.count) || (sides != null && sides != current.sides)) && results != null && index < results.length) {
+        results.removeAt(index);
+      }
       notifyListeners();
     }
   }
@@ -380,7 +403,7 @@ class DnDGameState extends ChangeNotifier {
         rolls.add(rng.nextInt(config.sides) + 1);
       }
       final total = rolls.fold(0, (sum, roll) => sum + roll);
-      results.add((sides: config.sides, rolls: rolls, total: total));
+      results.add((sides: config.sides, rolls: rolls, total: config.isAddition ? total : -total));
     }
     abilityExtraDiceResults[abilityName] = results;
     return results;
@@ -441,10 +464,7 @@ class DnDGameState extends ChangeNotifier {
 
     final extras = (config['abilityExtraDiceConfigs'] as Map?)?.cast<String, List>() ?? {};
     for (final entry in extras.entries) {
-      abilityExtraDiceConfigs[entry.key] = (entry.value).map((e) {
-        final m = e as Map<String, dynamic>;
-        return (count: m['count'] as int, sides: m['sides'] as int);
-      }).toList();
+      abilityExtraDiceConfigs[entry.key] = (entry.value).map((e) => e is DiceConfig ? e : DiceConfig.fromJson(e as Map<String, dynamic>)).toList();
     }
 
     // Clear roll results since config changed
@@ -518,8 +538,8 @@ class DnDGameState extends ChangeNotifier {
       otherBonusControllers[entry.key]?.text = entry.value;
     }
 
-    extraDiceConfigs = data['extraDiceConfigs'] as List<({int count, int sides})>;
-    damageExtraDiceConfigs = data['damageExtraDiceConfigs'] as List<({int count, int sides})>;
+    extraDiceConfigs = (data['extraDiceConfigs'] as List).map((e) => e is DiceConfig ? e : DiceConfig.fromJson(e as Map<String, dynamic>)).toList();
+    damageExtraDiceConfigs = (data['damageExtraDiceConfigs'] as List).map((e) => e is DiceConfig ? e : DiceConfig.fromJson(e as Map<String, dynamic>)).toList();
     last10DamageRolls = data['damageRolls'] as List<RollDnDDamage>;
 
     final savedModes = data['rollModes'] as Map<String, String>;
@@ -527,9 +547,9 @@ class DnDGameState extends ChangeNotifier {
       rollModes[entry.key] = RollMode.fromString(entry.value);
     }
 
-    final savedAbilityExtras = data['abilityExtraDiceConfigs'] as Map<String, List<({int count, int sides})>>;
+    final savedAbilityExtras = data['abilityExtraDiceConfigs'] as Map<String, dynamic>;
     for (final entry in savedAbilityExtras.entries) {
-      abilityExtraDiceConfigs[entry.key] = entry.value;
+      abilityExtraDiceConfigs[entry.key] = (entry.value as List).map((e) => e is DiceConfig ? e : DiceConfig.fromJson(e as Map<String, dynamic>)).toList();
     }
 
     notifyListeners();

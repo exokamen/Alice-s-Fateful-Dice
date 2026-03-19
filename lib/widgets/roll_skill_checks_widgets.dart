@@ -106,6 +106,25 @@ class _AbilityExtraDiceRowState extends State<AbilityExtraDiceRow> {
         mainAxisAlignment: MainAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
+          // Add/Subtract toggle
+          Switch(
+            value: (widget.appState.abilityExtraDiceConfigs[widget.abilityName]?[widget.index].isAddition ?? true),
+            onChanged: (val) {
+              widget.appState.updateAbilityExtraDie(widget.abilityName, widget.index, isAddition: val);
+            },
+            activeThumbColor: Colors.green,
+            inactiveThumbColor: Colors.red,
+            inactiveTrackColor: Colors.red[200],
+            thumbIcon: WidgetStateProperty.resolveWith<Icon?>((states) {
+              if (states.contains(WidgetState.selected)) {
+                return const Icon(Icons.add, size: 16);
+              } else {
+                return const Icon(Icons.remove, size: 16);
+              }
+            }),
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          const SizedBox(width: 4),
           // Count field
           SizedBox(
             width: 50,
@@ -173,7 +192,7 @@ class _AbilityExtraDiceRowState extends State<AbilityExtraDiceRow> {
                             children: [
                               // Black outline (stroke)
                               Text(
-                                '${widget.result!.total}',
+                                '${widget.result!.total.abs()}',
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 20,
@@ -185,7 +204,7 @@ class _AbilityExtraDiceRowState extends State<AbilityExtraDiceRow> {
                               ),
                               // White fill
                               Text(
-                                '${widget.result!.total}',
+                                '${widget.result!.total.abs()}',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 20,
@@ -486,8 +505,10 @@ class FinalResultDisplay extends StatelessWidget {
       );
     }
 
-    final extraSum = rollResult?.extraDiceSum ?? 0;
-    final grandTotal = total != null ? total + extraSum : null;
+    final extraTotals = rollResult?.extraDiceTotals ?? [];
+    final grandTotal = total != null && rollResult != null && extraTotals.isNotEmpty
+        ? total + extraTotals.fold(0, (sum, e) => sum + (e ?? 0))
+        : total;
 
     Widget totalBox = total != null
         ? Container(
@@ -498,7 +519,7 @@ class FinalResultDisplay extends StatelessWidget {
               borderRadius: BorderRadius.circular(4),
             ),
             child: Text(
-              extraSum > 0 ? '$grandTotal' : '$total',
+              '$grandTotal',
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onInverseSurface,
                 fontWeight: FontWeight.bold,
@@ -537,14 +558,27 @@ class FinalResultDisplay extends StatelessWidget {
                   Text(
                     ' ${modifier >= 0 ? '+' : '-'} ${modifier.abs()}'
                     ' ${proficiency >= 0 ? '+' : '-'} ${proficiency.abs()}'
-                    ' ${other >= 0 ? '+' : '-'} ${other.abs()}'
-                    '${extraSum > 0 ? ' + $extraSum' : ''} =',
+                    ' ${other >= 0 ? '+' : '-'} ${other.abs()}',
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.bold,
                       fontSize: fontSize,
                     ),
                   ),
+                  // Show each extra die with correct sign
+                  ...extraTotals.asMap().entries.map((entry) {
+                    final val = entry.value ?? 0;
+                    if (val == 0) return const SizedBox.shrink();
+                    return Text(
+                      ' ${val > 0 ? '+' : '-'} ${val.abs()}',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
+                        fontWeight: FontWeight.bold,
+                        fontSize: fontSize,
+                      ),
+                    );
+                  }),
+                  const Text(' ='),
                   totalBox,
                 ],
               );
