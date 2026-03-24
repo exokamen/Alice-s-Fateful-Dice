@@ -294,8 +294,8 @@ class D20ChecksPage extends StatelessWidget {
         
         // Build the chip content with extra dice support
         final hasExtras = roll.extraDiceTotals != null && roll.extraDiceTotals!.isNotEmpty;
-        final extraSum = roll.extraDiceSum ?? 0;
-        final totalWithExtras = (roll.value ?? 0) + extraSum;
+        //final extraSum = roll.extraDiceSum ?? 0;
+        //final totalWithExtras = (roll.value ?? 0) + extraSum;
         
         // Format extra dice string with correct sign and math
         String extrasStr = '';

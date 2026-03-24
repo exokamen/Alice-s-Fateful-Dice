@@ -507,7 +507,7 @@ class FinalResultDisplay extends StatelessWidget {
 
     final extraTotals = rollResult?.extraDiceTotals ?? [];
     final grandTotal = total != null && rollResult != null && extraTotals.isNotEmpty
-        ? total + extraTotals.fold(0, (sum, e) => sum + (e ?? 0))
+        ? total + extraTotals.fold(0, (sum, e) => sum + e)
         : total;
 
     Widget totalBox = total != null
@@ -567,7 +567,7 @@ class FinalResultDisplay extends StatelessWidget {
                   ),
                   // Show each extra die with correct sign
                   ...extraTotals.asMap().entries.map((entry) {
-                    final val = entry.value ?? 0;
+                    final val = entry.value;
                     if (val == 0) return const SizedBox.shrink();
                     return Text(
                       ' ${val > 0 ? '+' : '-'} ${val.abs()}',

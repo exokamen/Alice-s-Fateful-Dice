@@ -394,10 +394,6 @@ Three preset types: D&D Character (full ability check config), Damage (die type/
 
 ---
 
-## Lower Priority
-
----
-
 ### 9. Localization (i18n)
 
 **Status:** Not started
@@ -500,6 +496,44 @@ arb-dir: lib/l10ntemplate-arb-file: app_en.arboutput-localization-file: app_loca
 
 ---
 
+### 13. Ability Extra Dice Toggle, Calculation, and Display Improvements
+
+**Status:** ✅ Complete
+
+#### Description
+- Add/subtract toggle for ability extra dice in ability checks page, roll damage page, d20 checks page.
+- Toggle is visible and persists per die.
+- Die icon always shows absolute value, never negative.
+- Calculation in each accordion/roll history tile shows each extra die with correct + or - sign, and total always reflects all extra dice (added or subtracted).
+- Changing die type or count updates die image and resets value immediately.
+
+**Commit:** 088b979 Fix: ability extra dice toggle shows add/subtract, updates die, and calculation always reflects sign and value
+
+---
+14. **Reset/Forget All Presets Button**
+
+**Status:** Not started
+
+**Description:**
+- Add a single button in the presets UI (for all preset types: D&D Character, Damage, Custom Dice) to reset/forget all saved presets at once.
+- Button should prompt for confirmation before deleting.
+- After reset, all preset lists should be empty and UI should update immediately.
+- Implement in a way that works for all platforms (Android, iOS, desktop, web).
+
+**Implementation plan:**
+- Add a "Reset All" or "Forget All" button to the preset management dialog or section for each preset type.
+- On press, show a confirmation dialog ("Are you sure you want to delete all presets? This cannot be undone.").
+- On confirm, call a new method in `PersistenceService` to clear all presets from storage.
+- Update state and UI to reflect the change immediately.
+- Add a test to verify that after reset, no presets remain and UI is correct.
+
+**Files to modify:**
+- `lib/widgets/preset_dialog.dart` — add button and confirmation
+- `lib/services/persistence_service.dart` — add `clearAllPresets()` method
+- `lib/state/dnd_state.dart`, `lib/state/any_dice_state.dart` — call clear method and update state
+
+---
+
 ## Recommended implementation order
 
 1.  ✅ **Item 11** — Remove unused `in_app_purchase` (5 min, quick win)
@@ -514,3 +548,5 @@ arb-dir: lib/l10ntemplate-arb-file: app_en.arboutput-localization-file: app_loca
 10. ✅ **Item 8** — Presets (depends on persistence)
 11.  **Item 9** — Localization (only if international audience planned)
 12.  **Item 10** — Crash reporting (only for production monitoring)
+13. ✅ **Item 13** Ability Extra Dice Toggle, Calculation, and Display Improvements
+14. **Item 14** — Reset/Forget All Presets Button (single-click clear for all preset types)

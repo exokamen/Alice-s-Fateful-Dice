@@ -253,4 +253,15 @@ class PersistenceService {
       savePresets(presets);
     }
   }
+
+  /// Deletes all presets of the given type.
+  void clearPresetsByType(PresetType type) {
+    final presets = loadPresets().where((p) => p.type != type).toList();
+    savePresets(presets);
+  }
+
+  /// Deletes every saved preset regardless of type.
+  void clearAllPresets() {
+    savePresets([]);
+  }
 }

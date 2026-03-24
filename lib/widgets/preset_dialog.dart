@@ -120,12 +120,51 @@ class _LoadPresetDialogState extends State<_LoadPresetDialog> {
               ),
       ),
       actions: [
+        if (_entries.isNotEmpty)
+          TextButton(
+            onPressed: _confirmDeleteAll,
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+            ),
+            child: const Text('Delete All'),
+          ),
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancel'),
         ),
       ],
     );
+  }
+
+  Future<void> _confirmDeleteAll() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete All Presets'),
+        content: Text(
+          'Delete all ${widget.type.displayName} presets? This cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(ctx).colorScheme.error,
+            ),
+            child: const Text('Delete All'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      widget.persistence.clearPresetsByType(widget.type);
+      setState(() {
+        _entries = widget.persistence.loadPresetsWithIndicesByType(widget.type);
+      });
+    }
   }
 }
 
