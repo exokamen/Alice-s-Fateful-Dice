@@ -108,6 +108,15 @@ class RollDamagePageState extends State<RollDamagePage> {
                         );
                       }
                     },
+                    onReset: () {
+                      setState(() {
+                        _selectedDie = DieType.d6;
+                        _diceCountController.text = '1';
+                        _abilityModController.text = '0';
+                        _otherModController.text = '0';
+                      });
+                      appState.clearDamageExtraDice();
+                    },
                   ),
                   const SizedBox(height: 4),
 

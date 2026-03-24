@@ -294,6 +294,17 @@ class DnDGameState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Resets all ability check fields to their default values (0 / Normal / no extras).
+  void resetAbilityChecks() {
+    for (final c in abilityControllers.values) { c.text = '0'; }
+    for (final c in abilityProficiency.values) { c.text = '0'; }
+    for (final c in otherBonusControllers.values) { c.text = '0'; }
+    for (final key in rollModes.keys) { rollModes[key] = RollMode.normal; }
+    for (final key in abilityExtraDiceConfigs.keys) { abilityExtraDiceConfigs[key] = []; }
+    abilityRollResults.clear();
+    notifyListeners();
+  }
+
   void _rollExtraDice() {
     extraDiceResults = [];
     final rng = Random();

@@ -168,15 +168,17 @@ class _LoadPresetDialogState extends State<_LoadPresetDialog> {
   }
 }
 
-/// A compact row with Save and Load preset buttons.
+/// A compact row with Save, Load, and optional Reset buttons.
 class PresetButtonRow extends StatelessWidget {
   final VoidCallback onSave;
   final VoidCallback onLoad;
+  final VoidCallback? onReset;
 
   const PresetButtonRow({
     super.key,
     required this.onSave,
     required this.onLoad,
+    this.onReset,
   });
 
   @override
@@ -195,6 +197,17 @@ class PresetButtonRow extends StatelessWidget {
           icon: const Icon(Icons.folder_open_outlined, size: 18),
           label: const Text('Load Preset'),
         ),
+        if (onReset != null) ...[
+          const SizedBox(width: 12),
+          TextButton.icon(
+            onPressed: onReset,
+            icon: const Icon(Icons.restart_alt, size: 18),
+            label: const Text('Reset'),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+            ),
+          ),
+        ],
       ],
     );
   }

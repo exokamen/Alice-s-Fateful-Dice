@@ -261,6 +261,7 @@ class RollAbilityChecksPage extends StatelessWidget {
                 if (preset == null) return;
                 appState.loadCharacterPreset(preset);
               },
+              onReset: () => appState.resetAbilityChecks(),
             ),
             // List of ability checks
             Expanded(

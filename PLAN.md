@@ -512,7 +512,7 @@ arb-dir: lib/l10ntemplate-arb-file: app_en.arboutput-localization-file: app_loca
 ---
 14. **Reset/Forget All Presets Button**
 
-**Status:** Not started
+**Status:** ✅ Complete
 
 **Description:**
 - Add a single button in the presets UI (for all preset types: D&D Character, Damage, Custom Dice) to reset/forget all saved presets at once.
@@ -549,4 +549,4 @@ arb-dir: lib/l10ntemplate-arb-file: app_en.arboutput-localization-file: app_loca
 11.  **Item 9** — Localization (only if international audience planned)
 12.  **Item 10** — Crash reporting (only for production monitoring)
 13. ✅ **Item 13** Ability Extra Dice Toggle, Calculation, and Display Improvements
-14. **Item 14** — Reset/Forget All Presets Button (single-click clear for all preset types)
+14. ✅ **Item 14** — Reset/Forget All Presets Button (single-click clear for all preset types)

@@ -46,6 +46,7 @@ class AnyDicePage extends StatelessWidget {
             if (preset == null) return;
             appState.loadDicePreset(preset);
           },
+          onReset: () => appState.clearAllDice(),
         ),
 
         // Scrollable content below
