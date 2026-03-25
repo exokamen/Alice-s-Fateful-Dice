@@ -12,6 +12,7 @@ import 'package:alices_fateful_dice/widgets/dice.dart' as dice;
 import 'package:alices_fateful_dice/widgets/d20_checks_widgets.dart' as widgets;
 import 'package:alices_fateful_dice/widgets/ui_elements.dart' as ui_elements;
 import 'package:alices_fateful_dice/widgets/roll_history_grid.dart';
+import 'package:alices_fateful_dice/widgets/crit_shake.dart';
 
 class D20ChecksPage extends StatelessWidget {
   // This is the DnD page. It should allow the user to roll a d20 and see statistics about their rolls.
@@ -164,7 +165,17 @@ class D20ChecksPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 // Always reserve the dice area with fixed height
-                diceArea(),
+                CritShake(
+                  rollCounter: appState.rollCounter,
+                  critType: appState.d20rolls.isEmpty
+                      ? null
+                      : appState.currentD20roll == 20
+                          ? CritType.success
+                          : appState.currentD20roll == 1
+                              ? CritType.failure
+                              : null,
+                  child: diceArea(),
+                ),
                 if (appState.d20rolls.isNotEmpty)
                   Align(
                     alignment: Alignment.centerRight,

@@ -9,6 +9,7 @@ import 'package:alices_fateful_dice/state/dagger_state.dart';
 import 'package:alices_fateful_dice/widgets/daggerheart_dice_displays.dart';
 import 'package:alices_fateful_dice/widgets/daggerheart_roll_buttons.dart';
 import 'package:alices_fateful_dice/widgets/daggerheart_stats.dart';
+import 'package:alices_fateful_dice/widgets/crit_shake.dart';
 
 /// Main display widget for Daggerheart duality dice.
 /// Shows the Hope and Fear D12 dice, optional D6 for advantage/disadvantage,
@@ -52,7 +53,14 @@ class DisplayD12HopeFear extends StatelessWidget {
                   title: 'Daggerheart Duality Dice',
                 ),
                 // Always reserve the dice area with fixed height
-                _diceArea(context, maxWidth),
+                CritShake(
+                  rollCounter: appState.rollCounter,
+                  critType: (appState.currentD12HopeRoll == appState.currentD12FearRoll &&
+                          appState.currentD12HopeRoll != 0)
+                      ? CritType.success
+                      : null,
+                  child: _diceArea(context, maxWidth),
+                ),
                 if (appState.d12rollsHopeFear.isNotEmpty)
                   Align(
                     alignment: Alignment.centerRight,

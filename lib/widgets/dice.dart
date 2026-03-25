@@ -419,9 +419,31 @@ class DiceHolderCard extends StatelessWidget {
                               child: SizedBox(
                                 width: diceSize,
                                 height: diceSize,
-                                child: RiveSimpleAsset(
-                                  assetPath: die.rivAsset,
-                                  fit: rive.Fit.cover,
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    if (die.rivAsset.contains('black') &&
+                                        Theme.of(context).brightness == Brightness.dark)
+                                      Center(
+                                        child: Container(
+                                          width: diceSize * 0.8,
+                                          height: diceSize * 0.8,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            gradient: RadialGradient(
+                                              colors: [
+                                                Colors.white.withValues(alpha: 0.8),
+                                                Colors.white.withValues(alpha: 0.0),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    RiveSimpleAsset(
+                                      assetPath: die.rivAsset,
+                                      fit: rive.Fit.cover,
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),

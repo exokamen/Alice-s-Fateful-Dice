@@ -35,6 +35,10 @@ class DnDGameState extends ChangeNotifier {
   int _rollCounter = 0;
   int get rollCounter => _rollCounter;
 
+  /// Counter incremented on each ability check roll.
+  int _abilityRollCounter = 0;
+  int get abilityRollCounter => _abilityRollCounter;
+
   /// History of D20 rolls for the current die.
   var d20rolls = <RollInfo>[];
   
@@ -358,6 +362,7 @@ class DnDGameState extends ChangeNotifier {
           extraDiceSum: extraSum,
       );
     }
+    _abilityRollCounter++;
     notifyListeners();
   }
 

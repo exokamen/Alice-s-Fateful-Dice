@@ -179,7 +179,7 @@ class RollDamagePageState extends State<RollDamagePage> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 8),
 
                   // Modifiers Card
                   Card(
@@ -260,13 +260,13 @@ class RollDamagePageState extends State<RollDamagePage> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 8),
 
                   // Extra Dice Card
                   Card(
                     elevation: 4,
                     child: Padding(
-                      padding: const EdgeInsets.all(16.0),
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -287,7 +287,7 @@ class RollDamagePageState extends State<RollDamagePage> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 12),
 
                   // Roll Button
                   DamageRollButton(
@@ -301,7 +301,7 @@ class RollDamagePageState extends State<RollDamagePage> {
                           )
                         : null,
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 12),
 
                   // Results
                   currentDamageRoll,

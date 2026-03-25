@@ -108,6 +108,25 @@ class BigD20Roll extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
+                  // White glow behind black die for dark theme visibility
+                  if (currentD20die.rivAsset.contains('black'))
+                    Center(
+                      child: Container(
+                        width: size * 1.0,
+                        height: size * 1.0,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: RadialGradient(
+                            colors: [
+                              Colors.white.withValues(alpha: 0.8),
+                              Colors.white.withValues(alpha: 0.3),
+                              Colors.white.withValues(alpha: 0.0),
+                            ],
+                            stops: [0.0, 0.5, 1.0],
+                          ),
+                        ),
+                      ),
+                    ),
                   // Background Rive animation constrained by box
                   Positioned.fill(
                     child: SizedBox(

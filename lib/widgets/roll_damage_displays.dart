@@ -14,17 +14,7 @@ class CurrentDamageRoll extends StatelessWidget {
     if (currentDamageRoll == null) {
       return const SizedBox.shrink();
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        IconButton(
-          icon: const Icon(Icons.share, size: 18),
-          tooltip: 'Share damage roll',
-          onPressed: () {
-            Share.share(currentDamageRoll.toShareString());
-          },
-        ),
-        Padding(
+    return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -33,14 +23,35 @@ class CurrentDamageRoll extends StatelessWidget {
           final titleFontSize = isNarrow ? 14.0 : 16.0;
           final mainFontSize = isNarrow ? 22.0 : 24.0;
           final diceSum = currentDamageRoll.diceRolls.reduce((a, b) => a + b);
+          // Count terms: diceSum + abilityMod + otherBonus + each extra die
+          final termCount = 3 + currentDamageRoll.extraDiceResults.length;
+          final showCondensed = isNarrow || termCount > 4;
           
           return Semantics(
             label: 'Damage roll: ${currentDamageRoll.count}d${currentDamageRoll.sides}, total ${currentDamageRoll.total}',
-            child: Chip(
-            label: SizedBox(
+            child: Material(
+            color: const Color.fromARGB(255, 157, 26, 3),
+            borderRadius: BorderRadius.circular(32),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              child: SizedBox(
               height: 80,
-              child: isNarrow
-                  // Narrow: show ONLY total
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.share, size: 18, color: Colors.white),
+                    tooltip: 'Share damage roll',
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    onPressed: () {
+                      Share.share(currentDamageRoll.toShareString());
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: showCondensed
+                  // Condensed: show ONLY total (narrow screen or many terms)
                   ? Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
@@ -52,7 +63,7 @@ class CurrentDamageRoll extends StatelessWidget {
                         ),
                       ),
                     )
-                  // Wide: full breakdown
+                  // Wide with few terms: full breakdown
                   : Center(
                       child: Column(
                         children: [
@@ -186,14 +197,15 @@ class CurrentDamageRoll extends StatelessWidget {
                         ],
                       ),
                     ),
+                  ),
+                ],
+              ),
             ),
-            backgroundColor: Color.fromARGB(255, 157, 26, 3),
+            ),
           ),
           );
         },
       ),
-    ),
-      ],
     );
   }
 }

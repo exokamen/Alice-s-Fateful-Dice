@@ -10,6 +10,7 @@ import 'package:alices_fateful_dice/widgets/preset_dialog.dart';
 import 'package:alices_fateful_dice/widgets/roll_skill_checks_widgets.dart';
 import 'package:alices_fateful_dice/state/dnd_state.dart';
 import 'package:alices_fateful_dice/widgets/ui_elements.dart' as ui_elements;
+import 'package:alices_fateful_dice/widgets/crit_shake.dart';
 
 class RollAbilityChecksPage extends StatelessWidget {
   // ignore: deprecated_member_use
@@ -72,11 +73,22 @@ class RollAbilityChecksPage extends StatelessWidget {
                       SizedBox(
                         height: 28,
                         child: rollResult != null
-                            ? FinalResultDisplay(
-                                rollResult: rollResult,
-                                modifier: modifier,
-                                proficiency: proficiency,
-                                other: other,
+                            ? CritShake(
+                                rollCounter: appState.abilityRollCounter,
+                                critType: () {
+                                  final chosen = (rollResult.mode == RollMode.advantage || rollResult.mode == RollMode.disadvantage)
+                                      ? rollResult.rolls[2]
+                                      : rollResult.rolls.isNotEmpty ? rollResult.rolls.last : null;
+                                  if (chosen == 20) return CritType.success;
+                                  if (chosen == 1) return CritType.failure;
+                                  return null;
+                                }(),
+                                child: FinalResultDisplay(
+                                  rollResult: rollResult,
+                                  modifier: modifier,
+                                  proficiency: proficiency,
+                                  other: other,
+                                ),
                               )
                             : const SizedBox.shrink(),
                       ),
