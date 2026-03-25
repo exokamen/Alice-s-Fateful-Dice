@@ -96,3 +96,18 @@ This document tracks the progress of code quality improvements for Alice's Fatef
 | 2026-01-17 | 4 | Added dartdoc comments to CoCGameState |
 | 2026-01-17 | 4 | Added dartdoc comments to DaggerheartGameState |
 | 2026-01-17 | 4 | Added dartdoc comments to AnyDiceState |
+| 2026-03-25 | — | Fixed dead null-aware expressions (`?? 0`) on non-nullable ints |
+| 2026-03-25 | — | Fixed `= total` display missing in CurrentDamageRoll & Last10DamageRolls |
+| 2026-03-25 | — | Fixed extra dice sign reading from stored value instead of mutable config |
+| 2026-03-25 | — | Added Delete All Presets button with confirmation dialog |
+| 2026-03-25 | — | Added `clearPresetsByType()` and `clearAllPresets()` in PersistenceService |
+| 2026-03-25 | — | Added Reset-to-defaults button on all 3 preset pages |
+| 2026-03-25 | — | Added `resetAbilityChecks()` to DnDGameState |
+| 2026-03-25 | — | Added Firebase Crashlytics (`firebase_core`, `firebase_crashlytics`) |
+| 2026-03-25 | — | Wrapped `main()` with Firebase.initializeApp + FlutterError/PlatformDispatcher error handlers |
+| 2026-03-25 | — | Added try/catch + Crashlytics reporting to RiveNative.init() and PersistenceService._getJson() |
+| 2026-03-25 | — | Created shared test helper (test/test_helpers.dart) with TestAssetBundle + buildTestApp() |
+| 2026-03-25 | — | Refactored accessibility_test.dart to use shared test helper |
+| 2026-03-25 | — | Added widget tests: 7 page tests, 2 component tests (58 total passing) |
+| 2026-03-25 | — | Added integration test (integration_test/app_test.dart) for sidebar navigation + roll flow |
+| 2026-03-25 | — | Added integration_test SDK dev dependency to pubspec.yaml |

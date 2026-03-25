@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:alices_fateful_dice/pages/any_dice_page.dart';
 import 'package:alices_fateful_dice/pages/welcome_page.dart';
 import 'package:alices_fateful_dice/services/audio_service.dart';
 import 'package:alices_fateful_dice/services/persistence_service.dart';
 import 'package:alices_fateful_dice/services/theme_service.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -25,13 +30,33 @@ import 'pages/daggerheart_page.dart';
 Future<void> main() async {
   // Ensure Flutter binding is initialized before calling SystemChrome
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize Firebase
+  await Firebase.initializeApp();
+
+  // Send all Flutter errors to Crashlytics
+  FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+
+  // Catch async errors not handled by Flutter
+  PlatformDispatcher.instance.onError = (error, stack) {
+    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+    return true;
+  };
+
   // Initialize Rive native runtime (required for rive 0.14.x)
-  await RiveNative.init();
+  try {
+    await RiveNative.init();
+  } catch (e, stack) {
+    FirebaseCrashlytics.instance.recordError(e, stack, reason: 'RiveNative.init() failed');
+  }
+
   // Enable edge-to-edge rendering so the app can properly handle system UI insets.
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+
   // Initialize persistence
   final prefs = await SharedPreferences.getInstance();
   final persistence = PersistenceService(prefs);
+
   runApp(DiceApp(persistence: persistence));
 }
 

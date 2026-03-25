@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:alices_fateful_dice/widgets/dice.dart';
@@ -22,7 +23,14 @@ class PersistenceService {
   T? _getJson<T>(String key, T Function(dynamic) fromJson) {
     final raw = _prefs.getString(key);
     if (raw == null) return null;
-    return fromJson(jsonDecode(raw));
+    try {
+      return fromJson(jsonDecode(raw));
+    } catch (e, stack) {
+      FirebaseCrashlytics.instance.recordError(
+        e, stack, reason: 'Failed to parse persisted JSON for key: $key',
+      );
+      return null;
+    }
   }
 
   // ── keys ─────────────────────────────────────────────────

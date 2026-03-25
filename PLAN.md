@@ -201,7 +201,7 @@ Fields to persist
 
 ### 4. Widget & integration tests
 
-**Status:** Not started
+**Status:** ✅ Complete
 
 #### Implementation plan
 
@@ -394,51 +394,26 @@ Three preset types: D&D Character (full ability check config), Damage (die type/
 
 ---
 
-### 9. Localization (i18n)
+### 10. Crash reporting
 
-**Status:** Not started
+**Status:** ✅ Complete
 
-#### Implementation plan
+#### What was implemented
 
-**Step 1 — Enable Flutter's built-in localization**
+-   Added `firebase_core: ^3.12.1` and `firebase_crashlytics: ^4.3.2` dependencies
+-   Wrapped `main()` with `Firebase.initializeApp()`, `FlutterError.onError` → Crashlytics, `PlatformDispatcher.onError` → Crashlytics
+-   Added try/catch around `RiveNative.init()` with Crashlytics error recording
+-   Added try/catch to `PersistenceService._getJson()` for non-fatal error capture
+-   No analytics — crash reporting only
+-   APK permissions verified: only INTERNET + ACCESS_NETWORK_STATE (both auto-granted, no user prompt)
 
--   Add `flutter_localizations` SDK dependency to `pubspec.yaml`
--   Add `intl: any` dependency
--   Enable `generate: true` in `pubspec.yaml`
+#### Files modified
 
-**Step 2 — Create `l10n.yaml` config**
-
-```yaml
-arb-dir: lib/l10ntemplate-arb-file: app_en.arboutput-localization-file: app_localizations.dart
-```
-
-**Step 3 — Extract English strings to `lib/l10n/app_en.arb`**
-
--   Systematic pass through all pages and widgets
--   Parameterized strings for dynamic content: `"rollResult": "Rolled {value}"`
-
-**Step 4 — Wire into MaterialApp**
-
--   Add `localizationsDelegates` and `supportedLocales` to `MaterialApp`
--   Replace hardcoded strings with `AppLocalizations.of(context)!.rollResult(17)`
-
-**Step 5 — Add additional languages**
-
--   Create `app_es.arb`, `app_de.arb`, etc. as needed
--   Community contributions via standard ARB format
-
----
-
-### 10. Crash reporting & analytics
-
-**Status:** Not started
-
-#### Implementation plan
-
--   Add `firebase_crashlytics` and `firebase_analytics` or `sentry_flutter`
--   Wrap `runApp()` in error zone
--   Log non-fatal errors from Rive loading, persistence failures
--   Basic analytics: which game systems are used, rolls per session
+-   `pubspec.yaml` — added firebase_core, firebase_crashlytics
+-   `android/settings.gradle.kts` — added google-services 4.4.2 and crashlytics 3.0.3 plugins
+-   `android/app/build.gradle.kts` — applied google-services and crashlytics plugins
+-   `lib/main.dart` — Firebase init, error handlers, try/catch for RiveNative
+-   `lib/services/persistence_service.dart` — try/catch in _getJson() with Crashlytics reporting
 
 ---
 
@@ -544,9 +519,47 @@ arb-dir: lib/l10ntemplate-arb-file: app_en.arboutput-localization-file: app_loca
 6.  ✅ **Item 2** — Sound & haptics (needs sound assets sourced)
 7.  ✅ **Item 7** — Roll sharing (small scope, useful)
 8.  ✅ **Item 6** — Accessibility (important but less visible)
-9.  **Item 4** — Widget tests (safety net for all the above changes)
+9.  ✅ **Item 4** — Widget tests (safety net for all the above changes)
 10. ✅ **Item 8** — Presets (depends on persistence)
-11.  **Item 9** — Localization (only if international audience planned)
-12.  **Item 10** — Crash reporting (only for production monitoring)
-13. ✅ **Item 13** Ability Extra Dice Toggle, Calculation, and Display Improvements
-14. ✅ **Item 14** — Reset/Forget All Presets Button (single-click clear for all preset types)
+11. ✅ **Item 10** — Crash reporting (Firebase Crashlytics, production monitoring)
+12. ✅ **Item 13** — Ability Extra Dice Toggle, Calculation, and Display Improvements
+13. ✅ **Item 14** — Reset/Forget All Presets Button (single-click clear for all preset types)
+
+---
+
+## Backlog
+
+### 9. Localization (i18n)
+
+**Status:** Backlog — deferred until international audience is planned
+
+#### Implementation plan
+
+**Step 1 — Enable Flutter's built-in localization**
+
+-   Add `flutter_localizations` SDK dependency to `pubspec.yaml`
+-   Add `intl: any` dependency
+-   Enable `generate: true` in `pubspec.yaml`
+
+**Step 2 — Create `l10n.yaml` config**
+
+```yaml
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+```
+
+**Step 3 — Extract English strings to `lib/l10n/app_en.arb`**
+
+-   Systematic pass through all pages and widgets
+-   Parameterized strings for dynamic content: `"rollResult": "Rolled {value}"`
+
+**Step 4 — Wire into MaterialApp**
+
+-   Add `localizationsDelegates` and `supportedLocales` to `MaterialApp`
+-   Replace hardcoded strings with `AppLocalizations.of(context)!.rollResult(17)`
+
+**Step 5 — Add additional languages**
+
+-   Create `app_es.arb`, `app_de.arb`, etc. as needed
+-   Community contributions via standard ARB format

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "107630137224",
+    "project_id": "alice-s-fateful-dice",
+    "storage_bucket": "alice-s-fateful-dice.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:107630137224:android:ca03e50cc2708e710f343d",
+        "android_client_info": {
+          "package_name": "com.exokamen.alicesfatefuldice"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB48mktXIZfe59p5m7nXBKx2fIgAxNPeec"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
