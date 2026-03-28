@@ -1,7 +1,7 @@
 name: alices_fateful_dice
 description: "A digital dice roller for DnD, CoC and Daggerheart."
 publish_to: 'none'
-version: 1.0.0+11
+version: 1.0.0+13
 
 environment:
   sdk: ^3.8.0

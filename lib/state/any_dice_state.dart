@@ -192,9 +192,13 @@ class AnyDiceState extends ChangeNotifier {
     final data = _persistence?.loadAnyDiceState();
     if (data == null) return;
 
-    final configsRaw = data['configs'] as List? ?? [];
-    extraDiceConfigs = configsRaw.map((c) => DiceConfig.fromJson(c as Map<String, dynamic>)).toList();
-    rollHistory = data['history'] as List<({int total, List<({int sides, List<int> rolls, int total})> diceResults})>;
+    try {
+      extraDiceConfigs = (data['configs'] as List?)?.cast<DiceConfig>() ?? [];
+      rollHistory = (data['history'] as List?)?.cast<({int total, List<({int sides, List<int> rolls, int total})> diceResults})>() ?? [];
+    } catch (_) {
+      extraDiceConfigs = [];
+      rollHistory = [];
+    }
 
     notifyListeners();
   }

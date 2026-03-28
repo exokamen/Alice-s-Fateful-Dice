@@ -435,7 +435,7 @@ Three preset types: D&D Character (full ability check config), Damage (die type/
 
 ### 12. Critical hit / fumble indicators
 
-**Status:** Not started
+**Status:** ✅ Complete
 
 #### Implementation plan
 
@@ -514,7 +514,7 @@ Three preset types: D&D Character (full ability check config), Damage (die type/
 1.  ✅ **Item 11** — Remove unused `in_app_purchase` (5 min, quick win)
 2.  ✅ **Item 1** — Persistence (foundation for items 3, 8)
 3.  ✅ **Item 3** — Theme toggle (uses persistence, high user visibility)
-4.  **Item 12** — Critical hit/fumble indicators (pure UI, no dependencies)
+4.  ✅ **Item 12** — Critical hit/fumble indicators (pure UI, no dependencies)
 5.  ✅ **Item 5** — Dice roll animations (pure Flutter code, big UX impact)
 6.  ✅ **Item 2** — Sound & haptics (needs sound assets sourced)
 7.  ✅ **Item 7** — Roll sharing (small scope, useful)
